@@ -100,7 +100,7 @@ import org.json.JSONObject
 
 @Preview
 @Composable
-fun AppNavHost() {
+fun AppNavHost(startDestination: String = "games") {
     val context = LocalContext.current
     val navController = rememberNavController()
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
@@ -183,7 +183,7 @@ fun AppNavHost() {
 
     NavHost(
         navController = navController,
-        startDestination = "games"
+        startDestination = startDestination
     ) {
         composable(
             route = "games"

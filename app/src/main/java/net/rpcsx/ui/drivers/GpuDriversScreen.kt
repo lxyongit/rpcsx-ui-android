@@ -68,6 +68,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import net.rpcsx.R
 import net.rpcsx.RPCSX
+import net.rpcsx.MainActivity
 import net.rpcsx.dialogs.AlertDialogQueue
 import net.rpcsx.ui.channels.DefaultGpuDriverChannel
 import net.rpcsx.utils.DriversFetcher
@@ -94,6 +95,7 @@ fun GpuDriversScreen(navigateBack: () -> Unit) {
     var repoUrl by remember { mutableStateOf<String?>(null) }
     var driverToDownload by remember { mutableStateOf<Pair<String, String>?>(null) }
     var shouldDownloadDriver by remember { mutableStateOf(false) }
+    val pendingInstallDriverPath by MainActivity.bridgeInstallDriverPath
 
     val driverPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent()
@@ -127,6 +129,53 @@ fun GpuDriversScreen(navigateBack: () -> Unit) {
     }
 
     selectedDriver = GeneralSettings["selected_gpu_driver"].string("Default")
+
+    LaunchedEffect(pendingInstallDriverPath) {
+        val driverPath = pendingInstallDriverPath ?: return@LaunchedEffect
+        if (isInstalling) {
+            return@LaunchedEffect
+        }
+
+        isInstalling = true
+        try {
+            val result = withContext(Dispatchers.IO) {
+                GpuDriverHelper.installDriver(context, File(driverPath))
+            }
+
+            if (result == GpuDriverInstallResult.Success) {
+                val updatedDrivers = GpuDriverHelper.getInstalledDrivers(context)
+                drivers = updatedDrivers
+
+                val installedDriver = updatedDrivers.entries.firstOrNull { (file: File, _) ->
+                    file.path == driverPath
+                }
+                installedDriver?.let { (file, metadata) ->
+                    if (RPCSX.instance.setCustomDriver(file.path, metadata.libraryName, RPCSX.nativeLibDirectory)) {
+                        selectedDriver = metadata.label
+                        GeneralSettings.setValue("selected_gpu_driver", selectedDriver ?: "")
+                        GeneralSettings["gpu_driver_path"] = file.path
+                        GeneralSettings["gpu_driver_name"] = metadata.libraryName
+                    }
+                }
+            }
+
+            snackbarHostState.showSnackbar(
+                message = GpuDriverHelper.resolveInstallResultToString(result),
+                actionLabel = "Dismiss",
+                duration = SnackbarDuration.Short,
+            )
+        } catch (e: Exception) {
+            Log.e("GpuDriver", "Error installing bridge driver: ${e.message}")
+            snackbarHostState.showSnackbar(
+                message = e.message ?: "Failed to install driver",
+                actionLabel = "Dismiss",
+                duration = SnackbarDuration.Short,
+            )
+        } finally {
+            MainActivity.bridgeInstallDriverPath.value = null
+            isInstalling = false
+        }
+    }
 
     if (showDriverDialog) {
         DriverDialog(onDismiss = { showDriverDialog = false }, onInstallClick = {

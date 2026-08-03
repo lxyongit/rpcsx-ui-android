@@ -1,6 +1,5 @@
 package net.rpcsx
 
-import android.content.res.Resources.NotFoundException
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.annotation.Keep
@@ -21,6 +20,9 @@ private data class FirmwareInfo(val version: String?, val status: FirmwareStatus
 class FirmwareRepository {
     companion object {
         val progressChannel: MutableState<Long?> = mutableStateOf(null)
+        val preparing: MutableState<Boolean> = mutableStateOf(false)
+        val preparingProgressValue: MutableState<Long> = mutableStateOf(0L)
+        val preparingProgressMax: MutableState<Long> = mutableStateOf(0L)
         val version: MutableState<String?> = mutableStateOf(null)
         val status: MutableState<FirmwareStatus> = mutableStateOf(FirmwareStatus.None)
 
@@ -39,11 +41,14 @@ class FirmwareRepository {
 
         fun load() {
                 try {
-                    val info =
-                        Json.decodeFromString<FirmwareInfo>(File(RPCSX.rootDirectory + "fw.json").readText())
+                    val firmwareFile = File(RPCSX.rootDirectory + "fw.json")
+                    if (!firmwareFile.isFile) {
+                        return
+                    }
+
+                    val info = Json.decodeFromString<FirmwareInfo>(firmwareFile.readText())
                     status.value = info.status
                     version.value = info.version
-                } catch (_: NotFoundException) {
                 } catch (e: Exception) {
                     e.printStackTrace()
                 }

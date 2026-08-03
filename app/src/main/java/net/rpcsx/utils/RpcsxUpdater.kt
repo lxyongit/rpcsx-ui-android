@@ -3,18 +3,63 @@ package net.rpcsx.utils
 import android.content.Context
 import android.content.Intent
 import android.os.Build
-import android.util.Log
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.Serializable
+import net.rpcsx.MainActivity
+import kotlinx.serialization.json.Json
 import net.rpcsx.R
 import net.rpcsx.RPCSX
 import net.rpcsx.dialogs.AlertDialogQueue
-import net.rpcsx.ui.channels.DevRpcsxChannel
+import okhttp3.OkHttpClient
+import okhttp3.Request
 import java.io.File
+import java.io.IOException
+import java.util.concurrent.TimeUnit
 import kotlin.system.exitProcess
 
 
 object RpcsxUpdater {
+    private const val updateApiUrl = "https://mpgame.lxyong.com/api/app/rpcsx"
+    private val json = Json { ignoreUnknownKeys = true }
+    private val client = OkHttpClient.Builder()
+        .connectTimeout(5, TimeUnit.SECONDS)
+        .readTimeout(10, TimeUnit.MINUTES)
+        .writeTimeout(10, TimeUnit.MINUTES)
+        .build()
+
+    @Serializable
+    private data class RpcsxUpdateResponse(
+        val data: RpcsxUpdateData? = null,
+        val success: Boolean,
+        val msg: String? = null,
+        val code: Int? = null,
+    )
+
+    @Serializable
+    private data class RpcsxUpdateData(
+        val base: String,
+        val version: String,
+    )
+
+    private data class UpdatePackageInfo(
+        val releaseVersion: String,
+        val downloadUrl: String,
+        val fileVersion: String,
+    )
+
+    private sealed class DownloadResult {
+        data object Success : DownloadResult()
+        data class Error(val message: String?) : DownloadResult()
+    }
+
+    private fun resolveLaunchIntent(context: Context): Intent? {
+        return Intent.makeRestartActivityTask(
+            android.content.ComponentName(context, MainActivity::class.java)
+        )
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    }
+
     fun getCurrentVersion(): String? {
         if (RPCSX.activeLibrary.value == null) {
             return null
@@ -54,79 +99,134 @@ object RpcsxUpdater {
         GeneralSettings["rpcsx_arch"] = arch
     }
 
-    suspend fun checkForUpdate(): String? {
-        val url = DevRpcsxChannel // TODO: update once RPCSX has release with android support
-
+    private suspend fun fetchUpdatePackageInfo(): UpdatePackageInfo? {
         val arch = getArch()
-        when (val fetchResult = GitHub.fetchLatestRelease(url)) {
-            is GitHub.FetchResult.Success<*> -> {
-                val release = fetchResult.content as GitHub.Release
-                val releaseVersion = "${release.name}-${arch}"
+        val assetName = "librpcsx-android-${getAbi()}-$arch.so"
 
-                if (release.assets.find { it.name == "librpcsx-android-${getAbi()}-${arch}.so" }?.browser_download_url == null) {
-                    return null
+        val content = withContext(Dispatchers.IO) {
+            try {
+                val request = Request.Builder().url(updateApiUrl).build()
+                client.newCall(request).execute().use { response ->
+                    if (!response.isSuccessful) {
+                        return@withContext null
+                    }
+
+                    response.body.string()
+                }
+            } catch (_: IOException) {
+                null
+            }
+        } ?: return null
+
+        return try {
+            val payload = json.decodeFromString<RpcsxUpdateResponse>(content)
+            val updateData = payload.data ?: return null
+            val fileVersion = "v${updateData.version}"
+            val baseUrl = updateData.base.ensureSuffix("/")
+
+            UpdatePackageInfo(
+                releaseVersion = "$fileVersion-$arch",
+                downloadUrl = baseUrl + assetName,
+                fileVersion = fileVersion,
+            )
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    private suspend fun downloadAsset(
+        assetUrl: String,
+        destinationFile: File,
+        progressCallback: (Long, Long) -> Unit,
+    ): DownloadResult = withContext(Dispatchers.IO) {
+        try {
+            val request = Request.Builder().url(assetUrl).build()
+            client.newCall(request).execute().use { response ->
+                if (!response.isSuccessful) {
+                    return@withContext DownloadResult.Error(response.message)
                 }
 
-                if (RPCSX.activeLibrary.value == null) {
-                    return releaseVersion
-                }
+                val body = response.body
+                val inputStream = body.byteStream()
+                val totalBytes = body.contentLength().takeIf { it >= 0 } ?: 0L
 
-                if (getCurrentVersion() != releaseVersion && releaseVersion != GeneralSettings["rpcsx_bad_version"]) {
-                    return releaseVersion
+                destinationFile.outputStream().use { output ->
+                    val buffer = ByteArray(32 * 1024)
+                    var downloadedBytes = 0L
+
+                    while (true) {
+                        val read = inputStream.read(buffer)
+                        if (read == -1) {
+                            break
+                        }
+
+                        output.write(buffer, 0, read)
+                        downloadedBytes += read
+                        progressCallback(downloadedBytes, totalBytes)
+                    }
+                    output.flush()
                 }
             }
-            is GitHub.FetchResult.Error -> {
-//                AlertDialogQueue.showDialog("Check For RPCSX Updates Error", fetchResult.message)
-            }
+
+            DownloadResult.Success
+        } catch (e: Exception) {
+            DownloadResult.Error(e.message ?: "Unknown error")
+        }
+    }
+
+    suspend fun checkForUpdate(): String? {
+        val updateInfo = fetchUpdatePackageInfo() ?: return null
+
+        if (RPCSX.activeLibrary.value == null) {
+            return updateInfo.releaseVersion
+        }
+
+        if (getCurrentVersion() != updateInfo.releaseVersion && updateInfo.releaseVersion != GeneralSettings["rpcsx_bad_version"]) {
+            return updateInfo.releaseVersion
         }
 
         return null
     }
 
     suspend fun downloadUpdate(destinationDir: File, progressCallback: (Long, Long) -> Unit): File? {
-        val url = DevRpcsxChannel // TODO: GeneralSettings["rpcsx_channel"] as String
         val arch = getArch()
+        val updateInfo = fetchUpdatePackageInfo()
 
-        when (val fetchResult = GitHub.fetchLatestRelease(url)) {
-            is GitHub.FetchResult.Success<*> -> {
-                val release = fetchResult.content as GitHub.Release
-                val releaseVersion = "${release.name}-${arch}"
-                val releaseAsset = release.assets.find { it.name == "librpcsx-android-${getAbi()}-$arch.so" }
+        if (updateInfo == null) {
+            AlertDialogQueue.showDialog("RPCSX Download Error", "Failed to fetch RPCSX download info")
+            return null
+        }
 
-                if (releaseVersion != getCurrentVersion() && releaseAsset?.browser_download_url != null) {
-                    val target = File(destinationDir, "librpcsx-android_${arch}_${release.name}.so")
+        if (updateInfo.releaseVersion != getCurrentVersion()) {
+            val target = File(destinationDir, "librpcsx-android_${arch}_${updateInfo.fileVersion}.so")
 
-                    if (target.exists()) {
-                        return target
-                    }
+            if (target.exists()) {
+                return target
+            }
 
-                    val tmp = File(destinationDir, "librpcsx.so.tmp")
-                    if (tmp.exists()) {
-                        withContext(Dispatchers.IO) {
-                            tmp.delete()
-                        }
-                    }
-
-                    withContext(Dispatchers.IO) {
-                        tmp.createNewFile()
-                    }
-
-                    tmp.deleteOnExit()
-
-                    when (val downloadStatus = GitHub.downloadAsset(releaseAsset.browser_download_url, tmp, progressCallback)) {
-                        is GitHub.DownloadStatus.Success -> {
-                            withContext(Dispatchers.IO) {
-                                tmp.renameTo(target)
-                            }
-                            return target
-                        }
-                        is GitHub.DownloadStatus.Error ->
-                            AlertDialogQueue.showDialog("RPCSX Download Error", downloadStatus.message ?: "Unexpected error")
-                    }
+            val tmp = File(destinationDir, "librpcsx.so.tmp")
+            if (tmp.exists()) {
+                withContext(Dispatchers.IO) {
+                    tmp.delete()
                 }
             }
-            is GitHub.FetchResult.Error -> {
-                AlertDialogQueue.showDialog("RPCSX Download Error", fetchResult.message)
+
+            withContext(Dispatchers.IO) {
+                tmp.createNewFile()
+            }
+
+            tmp.deleteOnExit()
+
+            when (val downloadStatus = downloadAsset(updateInfo.downloadUrl, tmp, progressCallback)) {
+                is DownloadResult.Success -> {
+                    withContext(Dispatchers.IO) {
+                        tmp.renameTo(target)
+                    }
+                    return target
+                }
+
+                is DownloadResult.Error ->
+                    AlertDialogQueue.showDialog("RPCSX Download Error", downloadStatus.message ?: "Unexpected error")
             }
         }
 
@@ -134,14 +234,21 @@ object RpcsxUpdater {
     }
 
     fun installUpdate(context: Context, updateFile: File): Boolean {
-        val restart = {
-            val packageManager = context.packageManager
-            val intent = packageManager.getLaunchIntentForPackage(context.packageName)
-            val mainIntent = Intent.makeRestartActivityTask(intent!!.component)
-            mainIntent.setPackage(context.packageName)
-            context.startActivity(mainIntent)
+        fun restart(): Boolean {
             GeneralSettings.sync()
+
+            val launchIntent = resolveLaunchIntent(context)
+            if (launchIntent == null) {
+                AlertDialogQueue.showDialog(
+                    title = context.getString(R.string.failed_to_update_rpcsx),
+                    message = context.getString(R.string.unexpected_error)
+                )
+                return false
+            }
+
+            context.startActivity(launchIntent)
             exitProcess(0)
+            return true
         }
 
         val prevLibrary = GeneralSettings["rpcsx_library"] as? String
@@ -150,10 +257,8 @@ object RpcsxUpdater {
         GeneralSettings["rpcsx_update_status"] = null
         GeneralSettings["rpcsx_installed_arch"] = getFileArch(updateFile)
 
-        Log.e("RPCSX-UI", "registered update file ${GeneralSettings["rpcsx_library"]}")
-
         if (prevLibrary == null) {
-            restart()
+            return restart()
         }
 
         GeneralSettings["rpcsx_prev_library"] = prevLibrary
@@ -164,5 +269,9 @@ object RpcsxUpdater {
             onConfirm = { restart() }
         )
         return true
+    }
+
+    private fun String.ensureSuffix(suffix: String): String {
+        return if (endsWith(suffix)) this else this + suffix
     }
 }

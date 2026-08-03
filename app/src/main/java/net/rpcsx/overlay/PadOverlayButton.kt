@@ -10,6 +10,7 @@ import android.view.MotionEvent
 import net.rpcsx.Digital1Flags
 import net.rpcsx.utils.GeneralSettings
 import net.rpcsx.utils.GeneralSettings.boolean
+import net.rpcsx.utils.GeneralSettings.int
 import net.rpcsx.utils.InputBindingPrefs
 import kotlin.math.roundToInt
 
@@ -124,6 +125,23 @@ class PadOverlayButton(
     override fun setOpacity(percent: Int) {
         alpha = (MAX_ALPHA * (percent / 100f)).roundToInt()
         GeneralSettings.setValue(prefKey("opacity"), percent)
+    }
+
+    fun reloadConfigs() {
+        val defaultX = defaultPosition.first
+        val defaultY = defaultPosition.second
+        val defaultWidth = defaultSize.second
+        val defaultHeight = defaultSize.first
+        val scale = GeneralSettings["button_${digital1}_${digital2}_scale"].int(0)
+        val alpha = GeneralSettings["button_${digital1}_${digital2}_opacity"].int(50)
+        val savedX = GeneralSettings["button_${digital1}_${digital2}_x"].int(defaultX)
+        val savedY = GeneralSettings["button_${digital1}_${digital2}_y"].int(defaultY)
+
+        setBounds(savedX, savedY, savedX + defaultWidth, savedY + defaultHeight)
+        if (scale != 0) {
+            setScale(scale)
+        }
+        setOpacity(alpha)
     }
 
     fun measureDefaultScale(): Int {

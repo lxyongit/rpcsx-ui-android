@@ -75,8 +75,11 @@ class PadOverlay(context: Context?, attrs: AttributeSet?) : SurfaceView(context,
             field = value
             onSelectedInputChange?.invoke(value)
         }
+    private var menuButton: PadOverlayButton? = null
+    private var menuButtonPressed = false
         
     var onSelectedInputChange: ((Any?) -> Unit)? = null
+    var onMenuButtonPressed: (() -> Unit)? = null
     var isEditing = false
 
     private var fadeHandler: Handler? = null
@@ -255,7 +258,7 @@ class PadOverlay(context: Context?, attrs: AttributeSet?) : SurfaceView(context,
                 buttonSize,
                 Digital1Flags.CELL_PAD_CTRL_PS,
                 Digital2Flags.None
-            ),
+            ).also { menuButton = it },
             createButton(
                 R.drawable.l1,
                 btnL1X,
@@ -352,7 +355,31 @@ class PadOverlay(context: Context?, attrs: AttributeSet?) : SurfaceView(context,
 
             editables.forEach { editable ->
                 if (force || (!hit && editable.contains(x, y) && editable.enabled)) {
-                    hit = editable.onTouch(motionEvent, pointerIndex, state)
+                    val isMenuButton = editable == menuButton
+                    
+                    if (isMenuButton && !isEditing) {
+                        when (action) {
+                            MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> {
+                                menuButtonPressed = true
+                                hit = true
+                            }
+                            MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP -> {
+                                if (menuButtonPressed) {
+                                    onMenuButtonPressed?.invoke()
+                                    menuButtonPressed = false
+                                }
+                                hit = true
+                            }
+                            MotionEvent.ACTION_CANCEL -> {
+                                menuButtonPressed = false
+                                hit = true
+                            }
+                            else -> {}
+                        }
+                    } else {
+                        val touchResult = editable.onTouch(motionEvent, pointerIndex, state)
+                        hit = touchResult
+                    }
                 }
             }
         
@@ -626,6 +653,16 @@ class PadOverlay(context: Context?, attrs: AttributeSet?) : SurfaceView(context,
 
     fun enableButton(value: Boolean) {
         selectedInput!!.enabled = value //null means enable checkbox is disabled, shouldn't be called when null
+        invalidate()
+    }
+
+    fun reloadButtonConfigs() {
+        editables.forEach { editable ->
+            when (editable) {
+                is PadOverlayButton -> editable.reloadConfigs()
+                is PadOverlayDpad -> editable.reloadConfigs()
+            }
+        }
         invalidate()
     }
 }

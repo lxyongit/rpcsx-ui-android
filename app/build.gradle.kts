@@ -5,13 +5,15 @@ plugins {
     id("kotlin-parcelize")
 }
 
+import java.util.Properties
+
 android {
     namespace = "net.rpcsx"
     compileSdk = 37
     ndkVersion = "29.0.13113456"
 
     defaultConfig {
-        applicationId = "net.rpcsx"
+        applicationId = "com.gzhuaiyun.rpcsx"
         minSdk = 29
         targetSdk = 37
         versionCode = 1
@@ -26,21 +28,33 @@ android {
     }
 
     signingConfigs {
-        val keystoreAlias = System.getenv("KEYSTORE_ALIAS") ?: ""
-        val keystorePassword = System.getenv("KEYSTORE_PASSWORD") ?: ""
-        val keystorePath = System.getenv("KEYSTORE_PATH") ?: ""
+        val signingProperties = Properties().apply {
+            val propertiesFile = rootProject.file("key.properties")
+            if (propertiesFile.exists()) {
+                propertiesFile.inputStream().use(::load)
+            }
+        }
 
-        if (keystorePath.isNotEmpty() && file(keystorePath).exists() && file(keystorePath).length() > 0) {
+        val signingKeyAlias = (signingProperties.getProperty("keyAlias") ?: System.getenv("KEYSTORE_ALIAS")).orEmpty()
+        val signingKeyPassword = (signingProperties.getProperty("keyPassword") ?: System.getenv("KEYSTORE_PASSWORD")).orEmpty()
+        val signingStorePassword = (signingProperties.getProperty("storePassword") ?: System.getenv("KEYSTORE_PASSWORD")).orEmpty()
+        val signingKeystorePath = (signingProperties.getProperty("storeFile") ?: System.getenv("KEYSTORE_PATH")).orEmpty()
+
+        if (signingKeystorePath.isNotEmpty() && file(signingKeystorePath).exists() && file(signingKeystorePath).length() > 0) {
             create("custom-key") {
-                keyAlias = keystoreAlias
-                keyPassword = keystorePassword
-                storeFile = file(keystorePath)
-                storePassword = keystorePassword
+                keyAlias = signingKeyAlias
+                keyPassword = signingKeyPassword
+                storeFile = file(signingKeystorePath)
+                storePassword = signingStorePassword
             }
         }
     }
 
     buildTypes {
+        debug {
+            signingConfig = signingConfigs.findByName("custom-key") ?: signingConfigs.getByName("debug")
+        }
+
         release {
             isMinifyEnabled = true
             isShrinkResources = true
@@ -68,6 +82,10 @@ android {
         viewBinding = true
         compose = true
         buildConfig = true
+    }
+
+    androidResources {
+        noCompress += listOf("pup", "PUP")
     }
 
     packaging {

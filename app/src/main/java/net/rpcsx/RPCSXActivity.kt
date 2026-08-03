@@ -1,13 +1,16 @@
 package net.rpcsx
 
-import android.app.Activity
+import android.content.Intent
 import android.os.Bundle
 import android.util.Log
+import android.view.GestureDetector
 import android.view.InputDevice
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.ViewGroup.MarginLayoutParams
 import android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+import androidx.activity.OnBackPressedCallback
+import androidx.fragment.app.FragmentActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -16,12 +19,14 @@ import androidx.core.view.isInvisible
 import androidx.core.view.updateLayoutParams
 import net.rpcsx.databinding.ActivityRpcs3Binding
 import net.rpcsx.dialogs.AlertDialogQueue
+import net.rpcsx.dialogs.GameMenuDialogFragment
+import net.rpcsx.overlay.OverlayEditActivity
 import net.rpcsx.overlay.State
 import net.rpcsx.utils.InputBindingPrefs
 import kotlin.concurrent.thread
 import kotlin.math.abs
 
-class RPCSXActivity : Activity() {
+class RPCSXActivity : FragmentActivity() {
     private lateinit var binding: ActivityRpcs3Binding
     private lateinit var unregisterUsbEventListener: () -> Unit
     private var gamePadState: State = State()
@@ -29,6 +34,9 @@ class RPCSXActivity : Activity() {
     private var usesAxisR2 = false
     private var bootThread: Thread? = null
     private val inputBindings by lazy { InputBindingPrefs.loadBindings() }
+    private lateinit var gestureDetector: GestureDetector
+    private var lastX = 0f
+    private var needsReloadPadConfig = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -38,9 +46,42 @@ class RPCSXActivity : Activity() {
         unregisterUsbEventListener = listenUsbEvents(this)
         enableFullScreenImmersive()
 
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                showGameMenu()
+            }
+        })
+
+        // Setup gesture detector for swipe left
+        gestureDetector = GestureDetector(this, object : GestureDetector.SimpleOnGestureListener() {
+            override fun onFling(
+                e1: MotionEvent?,
+                e2: MotionEvent,
+                velocityX: Float,
+                velocityY: Float
+            ): Boolean {
+                if (e1 != null) {
+                    val deltaX = e2.x - e1.x
+                    val deltaY = e2.y - e1.y
+                    
+                    // Check if swipe is from left edge and moving right (swipe left)
+                    if (e1.x < 100 && deltaX > 100 && abs(deltaY) < 100) {
+                        showGameMenu()
+                        return true
+                    }
+                }
+                return false
+            }
+        })
+
         binding.oscToggle.setOnClickListener {
             binding.padOverlay.isInvisible = !binding.padOverlay.isInvisible
             binding.oscToggle.setImageResource(if (binding.padOverlay.isInvisible) R.drawable.ic_osc_off else R.drawable.ic_show_osc)
+        }
+
+        // Setup PS button menu callback
+        binding.padOverlay.onMenuButtonPressed = {
+            showGameMenu()
         }
 
         val gamePath = intent.getStringExtra("path")!!
@@ -237,5 +278,48 @@ class RPCSXActivity : Activity() {
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus) enableFullScreenImmersive()
+    }
+
+    override fun dispatchTouchEvent(event: MotionEvent?): Boolean {
+        if (event != null) {
+            gestureDetector.onTouchEvent(event)
+        }
+        return super.dispatchTouchEvent(event)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Reload button configs if returning from overlay edit activity
+        if (needsReloadPadConfig) {
+            binding.padOverlay.reloadButtonConfigs()
+            needsReloadPadConfig = false
+        }
+    }
+
+    private fun showGameMenu() {
+        if (supportFragmentManager.findFragmentByTag("GameMenuDialog") != null) {
+            return
+        }
+
+        val menuDialog = GameMenuDialogFragment(
+            onLayoutClicked = {
+                needsReloadPadConfig = true
+                startActivity(intent.apply {
+                    setClass(this@RPCSXActivity, OverlayEditActivity::class.java)
+                    removeExtra("path")
+                })
+            },
+            onRefreshLayoutClicked = {
+                binding.padOverlay.reloadButtonConfigs()
+            },
+            onSettingsClicked = {
+                RPCSX.instance.openHomeMenu()
+            },
+            onExitClicked = {
+                RPCSX.instance.kill()
+                finishAffinity()
+            }
+        )
+        menuDialog.show(supportFragmentManager, "GameMenuDialog")
     }
 }

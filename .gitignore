@@ -16,3 +16,6 @@ local.properties
 .cache
 **/build*/
 .rx.version
+/.idea
+app/src/main/assets/PS3UPDAT.PUP
+key.properties

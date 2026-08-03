@@ -7,8 +7,11 @@ import android.content.pm.ServiceInfo
 import android.net.Uri
 import android.os.Build
 import android.os.IBinder
+import android.os.ParcelFileDescriptor
+import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
+import java.io.File
 import kotlin.concurrent.thread
 
 enum class PrecompilerServiceAction {
@@ -22,6 +25,7 @@ class PrecompilerService : Service() {
             val intent = Intent(context, PrecompilerService::class.java)
             intent.putExtra("action", action.ordinal)
             intent.putExtra("uri", uri)
+
 
             try {
                 context.startForegroundService(intent)
@@ -60,11 +64,33 @@ class PrecompilerService : Service() {
         super.onCreate()
     }
 
+    private fun openInstallFileDescriptor(uri: Uri): ParcelFileDescriptor? {
+        return if (uri.scheme == "file") {
+            val path = uri.path ?: return null
+            val file = File(path)
+            if (!file.exists()) {
+                return null
+            }
+
+            ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY).also {
+            }
+        } else {
+            contentResolver.openFileDescriptor(uri, "r")?.also {
+            }
+        }
+    }
+
     fun install(isFw: Boolean, uri: Uri, installProgress: Long): Boolean {
-        val descriptor = contentResolver.openAssetFileDescriptor(uri, "r")
-        val fd = descriptor?.parcelFileDescriptor?.fd
+        val descriptor = openInstallFileDescriptor(uri)
+        val fd = descriptor?.fd
 
         if (fd == null) {
+            try {
+                ProgressRepository.onProgressEvent(installProgress, -1, 0)
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+
             try {
                 descriptor?.close()
             } catch (e: Exception) {
@@ -108,11 +134,12 @@ class PrecompilerService : Service() {
             return START_NOT_STICKY
         }
 
-        val installProgress =
-            ProgressRepository.create(
-                this,
-                if (isFwInstall) getString(R.string.firmware_installation) else getString(R.string.package_installation)
-            ) { entry ->
+        var installProgress = 0L
+        installProgress = ProgressRepository.create(
+            this,
+            if (isFwInstall) getString(R.string.firmware_installation) else getString(R.string.package_installation)
+        ) { entry ->
+
                 if (entry.isFinished()) {
                     if (isFwInstall) {
                         FirmwareRepository.progressChannel.value = null

@@ -36,17 +36,21 @@
     <string name="game_compiling_not_finished">Game compiling isn\'t finished yet</string>
     <string name="game_require_key">This game requires key to play</string>
     <string name="install_custom_version">Install custom version</string>
+    <string name="installing_firmware">Installing firmware…</string>
     <string name="install_firmware_to_continue">Please install the required firmware to continue.</string>
     <string name="install_rap_file">Install RAP file</string>
     <string name="license_installation">License Installation</string>
     <string name="missing_firmware">Missing Firmware</string>
     <string name="missing_key">Missing Key</string>
     <string name="missing_rpcsx_lib">Missing RPCSX Library</string>
+    <string name="preparing_bundled_firmware">Preparing bundled firmware…</string>
+    <string name="progress_percent">%1$d%%</string>
     <string name="retry">Retry</string>
     <string name="rpcsx_update_available">RPCSX Update Available</string>
     <string name="ui_update_available">UI Update Available</string>
     <string name="unexpected_error">Unexpected Error</string>
     <string name="update">Update</string>
+    <string name="firmware_installation_may_take_a_while">First-time firmware installation may take several minutes while RPCSX copies and processes the system files.</string>
     <string name="wait_until_firmware_install">Please wait until firmware installs successfully to continue.</string>
     <string name="wait_until_game_compile">Please wait until game compiles to continue.</string>
 
@@ -93,6 +97,9 @@
     <string name="ask_if_reset_key">"Do you want to reset '%1$s' to its default value?"</string>
     <string name="controls">Controls</string>
     <string name="controls_description">Configure controller</string>
+    <string name="check_rpcsx_update">Check RPCSX Update</string>
+    <string name="check_rpcsx_update_description">Current version: %1$s</string>
+    <string name="checking_rpcsx_update">Checking for RPCSX updates…</string>
     <string name="custom_driver">Custom GPU Driver</string>
     <string name="custom_driver_description">Install alternative drivers for potentially better performance or accuracy</string>
     <string name="custom_driver_not_supported">Custom Driver Not Supported</string>
@@ -107,6 +114,7 @@
     <string name="key_mappings">Key Mappings</string>
     <string name="log_not_found">Log file not found!</string>
     <string name="manage_settings">Manage Settings</string>
+    <string name="no_rpcsx_update_available">RPCSX is already up to date.</string>
     <string name="no_activity_to_handle_action">No activity found to handle this action</string>
     <string name="perform_input">Perform Input</string>
     <string name="reset_setting">Reset Setting</string>
@@ -125,6 +133,14 @@
     <string name="failed_to_update_ui">Failed to update UI</string>
     <string name="permission_required">Permission Required</string>
     <string name="permission_required_description">Enable install from this source permission to update.</string>
+    <string name="failed_to_install_package">Failed to install package</string>
+    <string name="failed_to_open_install_file">Failed to open install file</string>
+    <string name="installing_package_step">Installing package %1$d/%2$d…</string>
+    <string name="package_already_installed">Package already installed.</string>
+    <string name="rap_requires_installed_game">RAP/EDAT files must be installed for an already installed game.</string>
+    <string name="rap_already_installed">RAP/EDAT already installed.</string>
+    <string name="unsupported_ps3_boot_title">Unsupported Launch Type</string>
+    <string name="unsupported_ps3_boot_message">RPCSX currently supports installed PS3 games and package installation only. Please use APS3E for direct ISO boot.</string>
 
     <!-- UpdateChannelListScreen -->
     <string name="enter_repo_url">Enter Repository URL</string>

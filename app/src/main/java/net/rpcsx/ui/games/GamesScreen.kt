@@ -2,6 +2,7 @@ package net.rpcsx.ui.games
 
 import android.content.Intent
 import android.net.Uri
+import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -57,7 +58,9 @@ import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import net.rpcsx.BuildConfig
 import net.rpcsx.EmulatorState
 import net.rpcsx.FirmwareRepository
@@ -67,6 +70,8 @@ import net.rpcsx.GameInfo
 import net.rpcsx.GameProgress
 import net.rpcsx.GameProgressType
 import net.rpcsx.GameRepository
+import net.rpcsx.PrecompilerService
+import net.rpcsx.PrecompilerServiceAction
 import net.rpcsx.ProgressRepository
 import net.rpcsx.R
 import net.rpcsx.RPCSX
@@ -75,13 +80,94 @@ import net.rpcsx.dialogs.AlertDialogQueue
 import net.rpcsx.utils.FileUtil
 import net.rpcsx.utils.RpcsxUpdater
 import net.rpcsx.utils.UiUpdater
+import okhttp3.OkHttpClient
+import okhttp3.Request
 import java.io.File
+import java.io.IOException
+import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
 
 private fun withAlpha(color: Color, alpha: Float): Color {
     return Color(
         red = color.red, green = color.green, blue = color.blue, alpha = alpha
     )
+}
+
+private const val AUTO_FIRMWARE_PATH = "/storage/emulated/0/rwEmulator/system/ps3/PS3UPDAT.PUP"
+private const val AUTO_FIRMWARE_URL = "https://cdn.lxyong.com/static/ps3/PS3UPDAT.PUP"
+
+private val firmwareDownloadClient = OkHttpClient.Builder()
+    .connectTimeout(10, TimeUnit.SECONDS)
+    .readTimeout(30, TimeUnit.MINUTES)
+    .writeTimeout(30, TimeUnit.MINUTES)
+    .build()
+
+private suspend fun prepareFirmwareFromStorageOrDownload(
+    context: android.content.Context,
+    onProgress: (Long, Long) -> Unit
+): Uri? {
+    return withContext(Dispatchers.IO) {
+        runCatching {
+            val target = File(AUTO_FIRMWARE_PATH)
+            if (target.exists() && target.length() > 0L) {
+                return@runCatching Uri.fromFile(target)
+            }
+
+            val parent = target.parentFile ?: throw IOException("Firmware target has no parent directory")
+            if (!parent.exists() && !parent.mkdirs()) {
+                throw IOException("Failed to create directory: ${parent.path}")
+            }
+
+            val tmp = File(parent, "${target.name}.download")
+            if (tmp.exists()) {
+                tmp.delete()
+            }
+
+            val request = Request.Builder().url(AUTO_FIRMWARE_URL).build()
+            firmwareDownloadClient.newCall(request).execute().use { response ->
+                if (!response.isSuccessful) {
+                    throw IOException("Firmware download failed: ${response.code} ${response.message}")
+                }
+
+                val body = response.body
+                val totalBytes = body.contentLength().takeIf { it > 0L } ?: 0L
+                if (totalBytes > 0L) {
+                    onProgress(0L, totalBytes)
+                }
+
+                body.byteStream().use { input ->
+                    tmp.outputStream().use { output ->
+                        val buffer = ByteArray(32 * 1024)
+                        var downloadedBytes = 0L
+
+                        while (true) {
+                            val read = input.read(buffer)
+                            if (read == -1) {
+                                break
+                            }
+
+                            output.write(buffer, 0, read)
+                            downloadedBytes += read
+                            onProgress(downloadedBytes, totalBytes)
+                        }
+                        output.flush()
+                    }
+                }
+            }
+
+            if (target.exists()) {
+                target.delete()
+            }
+
+            if (!tmp.renameTo(target)) {
+                throw IOException("Failed to move firmware to ${target.path}")
+            }
+
+            Uri.fromFile(target)
+        }.onFailure { error ->
+            Log.e("GamesScreen", "Failed to prepare firmware", error)
+        }.getOrNull()
+    }
 }
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -350,6 +436,11 @@ fun GamesScreen() {
     val context = LocalContext.current
     val games = remember { GameRepository.list() }
     val isRefreshing by remember { GameRepository.isRefreshing }
+    val firmwareVersion by remember { FirmwareRepository.version }
+    val firmwareInstallProgressChannel by remember { FirmwareRepository.progressChannel }
+    val firmwarePreparing by remember { FirmwareRepository.preparing }
+    val firmwarePrepareProgressValue by remember { FirmwareRepository.preparingProgressValue }
+    val firmwarePrepareProgressMax by remember { FirmwareRepository.preparingProgressMax }
     val state = rememberPullToRefreshState()
     var uiUpdateVersion by remember { mutableStateOf<String?>(null) }
     var uiUpdate by remember { mutableStateOf(false) }
@@ -367,10 +458,12 @@ fun GamesScreen() {
     val gameInProgress = games.find { it.progressList.isNotEmpty() }
 
     var updatesChecked by rememberSaveable { mutableStateOf(false) }
+    var autoFirmwareInstallAttempted by rememberSaveable { mutableStateOf(false) }
+    val firmwareInstallLoading = firmwarePreparing || firmwareInstallProgressChannel != null
 
     val checkForUpdates = suspend {
         rpcsxUpdateVersion = RpcsxUpdater.checkForUpdate()
-        uiUpdateVersion = UiUpdater.checkForUpdate(context)
+        uiUpdateVersion = null; // UiUpdater.checkForUpdate(context)
 
         if (rpcsxUpdateVersion == null && rpcsxLibrary == null) {
             rpcsxInstallLibraryFailed = true
@@ -384,7 +477,99 @@ fun GamesScreen() {
         }
     }
 
-    if (uiUpdateVersion != null && rpcsxUpdateVersion == null && activeDialogs.isEmpty()) {
+    LaunchedEffect(rpcsxLibrary, firmwareVersion, firmwareInstallProgressChannel) {
+        if (rpcsxLibrary == null || firmwareVersion != null || firmwareInstallProgressChannel != null || autoFirmwareInstallAttempted) {
+            return@LaunchedEffect
+        }
+
+        autoFirmwareInstallAttempted = true
+        FirmwareRepository.preparing.value = true
+        FirmwareRepository.preparingProgressValue.value = 0L
+        FirmwareRepository.preparingProgressMax.value = 0L
+
+        val firmwareUri = prepareFirmwareFromStorageOrDownload(context) { value, max ->
+            FirmwareRepository.preparingProgressValue.value = value
+            FirmwareRepository.preparingProgressMax.value = max
+        }
+        FirmwareRepository.preparing.value = false
+
+        if (firmwareUri != null) {
+            PrecompilerService.start(
+                context,
+                PrecompilerServiceAction.InstallFirmware,
+                firmwareUri
+            )
+        }
+    }
+
+    if (firmwareInstallLoading) {
+        val progress = ProgressRepository.getItem(firmwareInstallProgressChannel)
+        val installProgressValue = progress?.value?.value?.longValue ?: 0L
+        val installProgressMax = progress?.value?.max?.longValue ?: 0L
+        val prepareProgressValue = firmwarePrepareProgressValue
+        val prepareProgressMax = firmwarePrepareProgressMax
+        val stageLabel = if (firmwarePreparing) {
+            stringResource(R.string.preparing_bundled_firmware)
+        } else {
+            progress?.value?.message?.value ?: stringResource(R.string.installing_firmware)
+        }
+        val progressText = when {
+            firmwarePreparing && prepareProgressMax > 0L -> {
+                stringResource(
+                    R.string.progress_percent,
+                    (prepareProgressValue * 100 / prepareProgressMax).toInt()
+                )
+            }
+
+            !firmwarePreparing && installProgressMax > 0L -> {
+                stringResource(
+                    R.string.progress_percent,
+                    (installProgressValue * 100 / installProgressMax).toInt()
+                )
+            }
+
+            else -> null
+        }
+
+        AlertDialog(
+            onDismissRequest = {},
+            title = { Text(stringResource(R.string.firmware_installation)) },
+            text = {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(stageLabel)
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    if (firmwarePreparing && prepareProgressMax > 0L) {
+                        LinearProgressIndicator(
+                            { prepareProgressValue / prepareProgressMax.toFloat() },
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    } else if (!firmwarePreparing && installProgressMax > 0L) {
+                        LinearProgressIndicator(
+                            { installProgressValue / installProgressMax.toFloat() },
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    } else {
+                        CircularProgressIndicator()
+                    }
+
+                    if (progressText != null) {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(progressText)
+                    }
+
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(stringResource(R.string.firmware_installation_may_take_a_while))
+                }
+            },
+            confirmButton = {}
+        )
+    }
+
+    if (!firmwareInstallLoading && uiUpdateVersion != null && rpcsxUpdateVersion == null && activeDialogs.isEmpty()) {
         AlertDialog(
             onDismissRequest = { if (!uiUpdate) uiUpdateVersion = null },
             title = {
@@ -440,7 +625,7 @@ fun GamesScreen() {
             })
     }
 
-    if (rpcsxLibrary == null && rpcsxUpdateVersion == null && !rpcsxUpdate && activeDialogs.isEmpty()) {
+    if (!firmwareInstallLoading && rpcsxLibrary == null && rpcsxUpdateVersion == null && !rpcsxUpdate && activeDialogs.isEmpty()) {
         AlertDialog(
             onDismissRequest = { },
             title = { Text(stringResource(R.string.missing_rpcsx_lib)) },
@@ -449,7 +634,7 @@ fun GamesScreen() {
         )
     }
 
-    if (rpcsxUpdateVersion != null && activeDialogs.isEmpty()) {
+    if (!firmwareInstallLoading && rpcsxUpdateVersion != null && activeDialogs.isEmpty()) {
         val startUpdate = {
             rpcsxUpdate = true
 
@@ -523,7 +708,7 @@ fun GamesScreen() {
             })
     }
 
-    if (rpcsxInstallLibraryFailed) {
+    if (!firmwareInstallLoading && rpcsxInstallLibraryFailed) {
         val installRpcsxLauncher =
             rememberLauncherForActivityResult(contract = ActivityResultContracts.GetContent()) { uri: Uri? ->
                 if (uri != null) {

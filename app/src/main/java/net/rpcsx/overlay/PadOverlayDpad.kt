@@ -154,6 +154,14 @@ class PadOverlayDpad(
         }
     }
 
+    fun reloadConfigs() {
+        area = Rect(defaultArea)
+        buttonWidth = defaultButtonWidth
+        buttonHeight = defaultButtonHeight
+        setOpacity(GeneralSettings["${inputId}_opacity"].int(50))
+        loadSavedPosition()
+    }
+
     private fun loadSavedPosition() {
         val scale = GeneralSettings[prefKey("scale")].int(-1)
         val x = GeneralSettings[prefKey("x")].int(area.left)

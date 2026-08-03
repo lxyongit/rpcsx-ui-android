@@ -29,6 +29,9 @@ class UserRepository {
     private var activeUser = mutableStateOf("")
 
     companion object {
+        private const val DEFAULT_USER_ID = "00000001"
+        private const val DEFAULT_USERNAME = "Player1"
+
         private val instance = UserRepository()
 
         val users = instance.users
@@ -46,8 +49,35 @@ class UserRepository {
             }
         }
 
+        fun ensureStorageLayout() {
+            val rootDir = File(RPCSX.rootDirectory)
+            val hdd0Dir = rootDir.resolve("config/dev_hdd0")
+            val homeDir = hdd0Dir.resolve("home")
+
+            rootDir.mkdirs()
+            rootDir.resolve("config/games").mkdirs()
+            hdd0Dir.resolve("game").mkdirs()
+            homeDir.mkdirs()
+
+            updateList()
+
+            var activeUserId = getUserFromSettings().takeIf { checkUser(it) > 0 } ?: DEFAULT_USER_ID
+            if (users.values.none { it.userId == activeUserId }) {
+                if (users.isEmpty()) {
+                    generateUser(activeUserId, DEFAULT_USERNAME)
+                    updateList()
+                } else {
+                    activeUserId = users.values.minBy { it.userId }.userId
+                }
+
+                GeneralSettings.setValue("active_user", activeUserId)
+            }
+
+            instance.activeUser.value = activeUserId
+        }
+
         fun getUserFromSettings(): String {
-            return GeneralSettings["active_user"] as? String ?: "00000001"
+            return GeneralSettings["active_user"] as? String ?: DEFAULT_USER_ID
         }
 
         private fun updateList() {
@@ -66,14 +96,12 @@ class UserRepository {
         private fun generateUser(userId: String, userName: String) {
             assert(checkUser(userId) > 0)
 
-            val homeDir = RPCSX.getHdd0Dir() + "home/"
-            val userDir = homeDir + userId
-            File(homeDir).mkdir()
-            File(userDir).mkdir()
-            File(userDir, "exdata").mkdir()
-            File(userDir, "savedata").mkdir()
-            File(userDir, "trophy").mkdir()
-            File(userDir, "localusername").writeText(userName)
+            val userDir = File(RPCSX.getHdd0Dir()).resolve("home").resolve(userId)
+            userDir.mkdirs()
+            userDir.resolve("exdata").mkdirs()
+            userDir.resolve("savedata").mkdirs()
+            userDir.resolve("trophy").mkdirs()
+            userDir.resolve("localusername").writeText(userName)
         }
 
         fun createUser(username: String) {

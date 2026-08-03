@@ -1,6 +1,5 @@
 package net.rpcsx
 
-import android.content.res.Resources.NotFoundException
 import androidx.annotation.Keep
 import androidx.compose.runtime.MutableIntState
 import androidx.compose.runtime.MutableState
@@ -104,11 +103,16 @@ class GameRepository {
         suspend fun load() {
             withContext(Dispatchers.IO) {
                 try {
+                    val gamesFile = File(RPCSX.rootDirectory + "games.json")
+                    if (!gamesFile.isFile) {
+                        instance.games.clear()
+                        return@withContext
+                    }
+
                     instance.games.clear()
                     instance.games += Json.decodeFromString<Array<GameInfo>>(
-                        File(RPCSX.rootDirectory + "games.json").readText()
+                        gamesFile.readText()
                     ).map { info -> Game(toStore(info)) }
-                } catch (_: NotFoundException) {
                 } catch (e: Exception) {
                     e.printStackTrace()
                 }
