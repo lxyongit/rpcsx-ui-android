@@ -141,7 +141,7 @@ fun GpuDriversScreen(navigateBack: () -> Unit) {
 
         isInstalling = true
         try {
-            while (!StoragePermission.isGranted() || !RPCSX.initialized || RPCSX.activeLibrary.value == null) {
+            while (!StoragePermission.isGranted(context) || !RPCSX.initialized || RPCSX.activeLibrary.value == null) {
                 delay(500)
             }
             withContext(Dispatchers.IO) {

@@ -2,6 +2,7 @@ package net.rpcsx.ui.games
 
 import android.content.Intent
 import android.net.Uri
+import android.os.Environment
 import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -77,6 +78,7 @@ import net.rpcsx.R
 import net.rpcsx.RPCSX
 import net.rpcsx.RPCSXActivity
 import net.rpcsx.dialogs.AlertDialogQueue
+import net.rpcsx.utils.ServiceEndpoints
 import net.rpcsx.utils.FileUtil
 import net.rpcsx.utils.RpcsxUpdater
 import net.rpcsx.utils.UiUpdater
@@ -93,8 +95,10 @@ private fun withAlpha(color: Color, alpha: Float): Color {
     )
 }
 
-private const val AUTO_FIRMWARE_PATH = "/storage/emulated/0/rwEmulator/system/ps3/PS3UPDAT.PUP"
-private const val AUTO_FIRMWARE_URL = "https://cdn.lxyong.com/static/ps3/PS3UPDAT.PUP"
+private val autoFirmwareFile: File
+    get() = File(Environment.getExternalStorageDirectory(), "rwEmulator/system/ps3/PS3UPDAT.PUP")
+private val autoFirmwareUrl: String
+    get() = "${ServiceEndpoints.cdnBase}/static/ps3/PS3UPDAT.PUP"
 
 private val firmwareDownloadClient = OkHttpClient.Builder()
     .connectTimeout(10, TimeUnit.SECONDS)
@@ -108,7 +112,7 @@ private suspend fun prepareFirmwareFromStorageOrDownload(
 ): Uri? {
     return withContext(Dispatchers.IO) {
         runCatching {
-            val target = File(AUTO_FIRMWARE_PATH)
+            val target = autoFirmwareFile
             if (target.exists() && target.length() > 0L) {
                 return@runCatching Uri.fromFile(target)
             }
@@ -123,7 +127,7 @@ private suspend fun prepareFirmwareFromStorageOrDownload(
                 tmp.delete()
             }
 
-            val request = Request.Builder().url(AUTO_FIRMWARE_URL).build()
+            val request = Request.Builder().url(autoFirmwareUrl).build()
             firmwareDownloadClient.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) {
                     throw IOException("Firmware download failed: ${response.code} ${response.message}")

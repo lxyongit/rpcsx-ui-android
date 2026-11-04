@@ -1,5 +1,7 @@
 package net.rpcsx
 
+import android.Manifest
+import android.os.Build
 import android.app.AlertDialog
 import android.app.ProgressDialog
 import android.content.Intent
@@ -55,10 +57,20 @@ class RPCSXActivity : FragmentActivity() {
     private val storagePermissionLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) {
-        if (StoragePermission.isGranted()) {
+        if (StoragePermission.isGranted(this)) {
             prepareBoot()
         } else {
             showPreparationError("All files access is required before launching the game")
+        }
+    }
+
+    private val legacyStoragePermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) {
+        if (StoragePermission.isGranted(this)) {
+            prepareBoot()
+        } else {
+            showPreparationError("Storage access is required before launching the game")
         }
     }
 
@@ -111,13 +123,20 @@ class RPCSXActivity : FragmentActivity() {
         val gamePath = intent.getStringExtra("path")!!
         RPCSX.lastPlayedGame = gamePath
 
-        if (StoragePermission.isGranted()) {
+        if (StoragePermission.isGranted(this)) {
             prepareBoot()
         } else if (savedInstanceState == null) {
-            storagePermissionLauncher.launch(Intent(
-                Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
-                Uri.parse("package:$packageName")
-            ))
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                storagePermissionLauncher.launch(Intent(
+                    Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
+                    Uri.parse("package:$packageName")
+                ))
+            } else {
+                legacyStoragePermissionLauncher.launch(arrayOf(
+                    Manifest.permission.READ_EXTERNAL_STORAGE,
+                    Manifest.permission.WRITE_EXTERNAL_STORAGE,
+                ))
+            }
         }
     }
 
@@ -137,21 +156,28 @@ class RPCSXActivity : FragmentActivity() {
                     }
                     while (RPCSX.getState() != EmulatorState.Stopped) delay(300)
                 }
-                DefaultGpuDriver.configure(applicationContext) { current, total ->
-                    runOnUiThread {
-                        if (!isFinishing && !isDestroyed) {
-                            val dialog = gpuProgressDialog ?: ProgressDialog(this@RPCSXActivity).apply {
-                                setTitle("Configuring default GPU driver")
-                                setProgressStyle(ProgressDialog.STYLE_HORIZONTAL)
-                                setCancelable(false)
-                                max = 100
-                                show()
-                                gpuProgressDialog = this
+                try {
+                    DefaultGpuDriver.configure(applicationContext) { current, total ->
+                        runOnUiThread {
+                            if (!isFinishing && !isDestroyed) {
+                                val dialog = gpuProgressDialog ?: ProgressDialog(this@RPCSXActivity).apply {
+                                    setTitle("Configuring default GPU driver")
+                                    setProgressStyle(ProgressDialog.STYLE_HORIZONTAL)
+                                    setCancelable(false)
+                                    max = 100
+                                    show()
+                                    gpuProgressDialog = this
+                                }
+                                dialog.isIndeterminate = total <= 0
+                                if (total > 0) dialog.progress = (current.toDouble() * 100 / total).toInt().coerceIn(0, 100)
                             }
-                            dialog.isIndeterminate = total <= 0
-                            if (total > 0) dialog.progress = (current.toDouble() * 100 / total).toInt().coerceIn(0, 100)
                         }
                     }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    // Driver setup is optional: keep the current driver and continue booting.
+                    Log.w("DefaultGpuDriver", "Default GPU driver setup failed; continuing with current driver", e)
                 }
                 gpuProgressDialog?.dismiss()
                 gpuProgressDialog = null
@@ -159,8 +185,8 @@ class RPCSXActivity : FragmentActivity() {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                Log.e("DefaultGpuDriver", "Failed to configure GPU driver for $gamePath", e)
-                showPreparationError(e.message ?: "Failed to configure default GPU driver")
+                Log.e("RPCSX", "Failed to prepare game $gamePath", e)
+                showPreparationError(e.message ?: "Failed to prepare game")
             } finally {
                 gpuProgressDialog?.dismiss()
                 gpuProgressDialog = null

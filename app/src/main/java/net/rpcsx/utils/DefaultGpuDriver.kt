@@ -1,6 +1,7 @@
 package net.rpcsx.utils
 
 import android.content.Context
+import android.os.Environment
 import android.opengl.EGL14
 import android.opengl.GLES20
 import kotlinx.coroutines.Dispatchers
@@ -29,10 +30,10 @@ object DefaultGpuDriver {
             val renderer = systemRenderer()
             val model = Regex("Adreno\\s*(?:\\(TM\\))?\\s*(?:A)?(\\d{3,4})", RegexOption.IGNORE_CASE)
                 .find(renderer)?.groupValues?.get(1) ?: return@withContext
-            check(StoragePermission.isGranted()) { "All files access is required to configure the GPU driver" }
+            check(StoragePermission.isGranted(context)) { "All files access is required to configure the GPU driver" }
             val key = if (model.startsWith("6") || model.startsWith("7")) "67" else "default"
             progress(0, 0)
-            val config = connection(URL("https://mpgame.lxyong.com/api/app/config?key=gpus_default"))
+            val config = connection(URL("${ServiceEndpoints.apiBase}/app/config?key=gpus_default"))
             val driverUrl = try {
                 check(config.responseCode in 200..299) { "Failed to fetch default GPU driver configuration" }
                 config.inputStream.bufferedReader().use { reader ->
@@ -54,7 +55,7 @@ object DefaultGpuDriver {
             val filename = android.net.Uri.decode(url.path.substringAfterLast('/'))
             check(filename.isNotBlank() && filename != "." && filename != ".." &&
                 !filename.contains('/') && !filename.contains('\\')) { "Invalid GPU driver filename" }
-            val directory = File("/storage/emulated/0/rwEmulator/gpu")
+            val directory = File(Environment.getExternalStorageDirectory(), "rwEmulator/gpu")
             check(directory.isDirectory || directory.mkdirs()) { "Cannot create GPU download directory" }
             val target = File(directory, filename)
             if (!target.isFile || target.length() == 0L) {

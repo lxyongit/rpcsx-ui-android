@@ -4,6 +4,7 @@ import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.net.Uri
+import android.util.Log
 import android.os.Bundle
 import android.os.ParcelFileDescriptor
 import androidx.activity.ComponentActivity
@@ -22,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -30,6 +32,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import net.rpcsx.dialogs.AlertDialogQueue
 import net.rpcsx.ui.navigation.AppNavHost
+import net.rpcsx.utils.EmulatorLocale
 import net.rpcsx.utils.GpuDriverHelper
 import net.rpcsx.utils.FileUtil
 import net.rpcsx.utils.GeneralSettings.boolean
@@ -61,7 +64,7 @@ data class BridgeProgressDialogState(
 )
 
 class MainActivity : ComponentActivity() {
-    private lateinit var unregisterUsbEventListener: () -> Unit
+    private var unregisterUsbEventListener: () -> Unit = {}
     private var bridgeRequestWatcher: Job? = null
 
     companion object {
@@ -97,6 +100,11 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        if (isDesktopLaunch(intent)) {
+            finishAndRemoveTask()
+            return
+        }
 
         GeneralSettings.init(this)
         cacheIncomingHostRequest(intent)
@@ -167,8 +175,8 @@ class MainActivity : ComponentActivity() {
                 packageManager.getApplicationInfo(packageName, 0).nativeLibraryDir
             RPCSX.nativeLibDirectory = nativeLibraryDir
 
-            if (RPCSX.activeLibrary.value != null) {
-                RPCSX.instance.initialize(RPCSX.rootDirectory, UserRepository.getUserFromSettings())
+            if (RPCSX.activeLibrary.value != null &&
+                RPCSX.instance.initialize(RPCSX.rootDirectory, UserRepository.getUserFromSettings())) {
                 val gpuDriverPath = GeneralSettings["gpu_driver_path"] as? String
                 val gpuDriverName = GeneralSettings["gpu_driver_name"] as? String
 
@@ -207,6 +215,8 @@ class MainActivity : ComponentActivity() {
                 updateFile.delete()
             }
         }
+
+        EmulatorLocale.initializeIfNeeded(this)
 
         setContent {
             RPCSXTheme {
@@ -249,12 +259,31 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: android.content.Intent) {
         super.onNewIntent(intent)
+        if (isDesktopLaunch(intent)) {
+            finishAndRemoveTask()
+            return
+        }
+        setIntent(intent)
         cacheIncomingHostRequest(intent)
         maybeStartHostBridgeWatcher()
     }
 
     override fun onResume() {
         super.onResume()
+        if (isFinishing) return
+        EmulatorLocale.initializeIfNeeded(this)
+        maybeExtractBundledRaps()
+        maybeStartHostBridgeWatcher()
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray,
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (isFinishing) return
+        EmulatorLocale.initializeIfNeeded(this)
         maybeExtractBundledRaps()
         maybeStartHostBridgeWatcher()
     }
@@ -263,6 +292,10 @@ class MainActivity : ComponentActivity() {
         super.onDestroy()
         unregisterUsbEventListener()
     }
+
+    private fun isDesktopLaunch(intent: android.content.Intent?): Boolean =
+        intent?.action == android.content.Intent.ACTION_MAIN &&
+            intent.hasCategory(android.content.Intent.CATEGORY_LAUNCHER)
 
     private fun cacheIncomingHostRequest(intent: android.content.Intent?) {
         if (intent == null) {
@@ -400,13 +433,15 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun isHostRequestReady(): Boolean {
-        if (!StoragePermission.isGranted()) {
+        if (!StoragePermission.isGranted(this)) {
             return false
         }
 
-        if (RPCSX.activeLibrary.value == null) {
+        if (!RPCSX.initialized || RPCSX.activeLibrary.value == null) {
             return false
         }
+
+        EmulatorLocale.initializeIfNeeded(this)
 
         if (FirmwareRepository.progressChannel.value != null) {
             return false
@@ -447,10 +482,17 @@ class MainActivity : ComponentActivity() {
                 bridgeProgressDialogState.value = BridgeProgressDialogState(
                     "Configuring GPU driver", "Installing and selecting requested GPU driver", 0, 0,
                 )
-                withContext(Dispatchers.IO) {
-                    GpuDriverHelper.installAndSelectDriver(this@MainActivity, File(request.installDriverPath))
+                try {
+                    withContext(Dispatchers.IO) {
+                        GpuDriverHelper.installAndSelectDriver(this@MainActivity, File(request.installDriverPath))
+                    }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Log.w("GpuDriver", "Requested GPU driver setup failed; continuing with current driver", e)
+                } finally {
+                    bridgeInstallDriverPath.value = null
                 }
-                bridgeInstallDriverPath.value = null
             }
 
             clearPendingHostRequest()
@@ -461,6 +503,8 @@ class MainActivity : ComponentActivity() {
                     }
                 )
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             clearPendingHostRequest()
             AlertDialogQueue.showDialog(
@@ -744,7 +788,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun maybeExtractBundledRaps() {
-        if (!StoragePermission.isGranted() || RPCSX.rootDirectory.isBlank()) {
+        if (!StoragePermission.isGranted(this) || RPCSX.rootDirectory.isBlank()) {
             return
         }
 

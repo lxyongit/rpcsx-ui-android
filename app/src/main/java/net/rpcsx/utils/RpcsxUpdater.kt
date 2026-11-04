@@ -20,7 +20,8 @@ import kotlin.system.exitProcess
 
 
 object RpcsxUpdater {
-    private const val updateApiUrl = "https://mpgame.lxyong.com/api/app/rpcsx"
+    private val updateApiUrl: String
+        get() = "${ServiceEndpoints.apiBase}/app/rpcsx"
     private val json = Json { ignoreUnknownKeys = true }
     private val client = OkHttpClient.Builder()
         .connectTimeout(5, TimeUnit.SECONDS)
@@ -57,6 +58,8 @@ object RpcsxUpdater {
         return Intent.makeRestartActivityTask(
             android.content.ComponentName(context, MainActivity::class.java)
         )
+            .setAction("net.rpcsx.action.RESTART")
+            .removeCategory(Intent.CATEGORY_LAUNCHER)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     }
 
