@@ -30,6 +30,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import net.rpcsx.dialogs.AlertDialogQueue
 import net.rpcsx.ui.navigation.AppNavHost
+import net.rpcsx.utils.GpuDriverHelper
 import net.rpcsx.utils.FileUtil
 import net.rpcsx.utils.GeneralSettings.boolean
 import net.rpcsx.utils.GeneralSettings.string
@@ -268,6 +269,17 @@ class MainActivity : ComponentActivity() {
             return
         }
 
+        if (intent.action == android.content.Intent.ACTION_VIEW &&
+            intent.data?.scheme == "retrosdk" && intent.data?.host == "setGPU") {
+            val driverPath = intent.getStringExtra("path")
+            if (driverPath.isNullOrBlank() || !File(driverPath).isAbsolute) {
+                AlertDialogQueue.showDialog(getString(R.string.unexpected_error), "GPU driver path must be absolute")
+                return
+            }
+            intent.putExtra(EXTRA_INSTALL_DRIVER_PATH, driverPath)
+            intent.putExtra(EXTRA_INITIAL_ROUTE, "drivers")
+        }
+
         val bootIsoPath = intent.getStringExtra(EXTRA_BOOT_ISO_PATH)?.trim().takeUnless { it.isNullOrEmpty() }
         val gameDirPath = intent.getStringExtra(EXTRA_GAME_DIR_PATH)?.trim().takeUnless { it.isNullOrEmpty() }
         val installFiles = intent.getStringArrayListExtra(EXTRA_INSTALL_FILES)
@@ -429,6 +441,16 @@ class MainActivity : ComponentActivity() {
                 launchGamePath?.let { installedPath ->
                     writeInstalledMarkerFiles(request.installFiles, installedPath)
                 }
+            }
+
+            if (!request.installOnly && !launchGamePath.isNullOrBlank() && !request.installDriverPath.isNullOrBlank()) {
+                bridgeProgressDialogState.value = BridgeProgressDialogState(
+                    "Configuring GPU driver", "Installing and selecting requested GPU driver", 0, 0,
+                )
+                withContext(Dispatchers.IO) {
+                    GpuDriverHelper.installAndSelectDriver(this@MainActivity, File(request.installDriverPath))
+                }
+                bridgeInstallDriverPath.value = null
             }
 
             clearPendingHostRequest()

@@ -63,6 +63,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import net.rpcsx.ui.settings.components.core.DeletableListItem
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
+import net.rpcsx.StoragePermission
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -138,32 +141,21 @@ fun GpuDriversScreen(navigateBack: () -> Unit) {
 
         isInstalling = true
         try {
-            val result = withContext(Dispatchers.IO) {
-                GpuDriverHelper.installDriver(context, File(driverPath))
+            while (!StoragePermission.isGranted() || !RPCSX.initialized || RPCSX.activeLibrary.value == null) {
+                delay(500)
             }
-
-            if (result == GpuDriverInstallResult.Success) {
-                val updatedDrivers = GpuDriverHelper.getInstalledDrivers(context)
-                drivers = updatedDrivers
-
-                val installedDriver = updatedDrivers.entries.firstOrNull { (file: File, _) ->
-                    file.path == driverPath
-                }
-                installedDriver?.let { (file, metadata) ->
-                    if (RPCSX.instance.setCustomDriver(file.path, metadata.libraryName, RPCSX.nativeLibDirectory)) {
-                        selectedDriver = metadata.label
-                        GeneralSettings.setValue("selected_gpu_driver", selectedDriver ?: "")
-                        GeneralSettings["gpu_driver_path"] = file.path
-                        GeneralSettings["gpu_driver_name"] = metadata.libraryName
-                    }
-                }
+            withContext(Dispatchers.IO) {
+                GpuDriverHelper.installAndSelectDriver(context, File(driverPath))
             }
-
+            drivers = GpuDriverHelper.getInstalledDrivers(context)
+            selectedDriver = GeneralSettings["selected_gpu_driver"].string("Default")
             snackbarHostState.showSnackbar(
-                message = GpuDriverHelper.resolveInstallResultToString(result),
+                message = "Successfully configured GPU driver",
                 actionLabel = "Dismiss",
                 duration = SnackbarDuration.Short,
             )
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Log.e("GpuDriver", "Error installing bridge driver: ${e.message}")
             snackbarHostState.showSnackbar(

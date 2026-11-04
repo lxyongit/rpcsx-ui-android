@@ -1,6 +1,18 @@
 package net.rpcsx
 
+import android.app.AlertDialog
+import android.app.ProgressDialog
 import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import net.rpcsx.utils.DefaultGpuDriver
 import android.os.Bundle
 import android.util.Log
 import android.view.GestureDetector
@@ -37,6 +49,18 @@ class RPCSXActivity : FragmentActivity() {
     private lateinit var gestureDetector: GestureDetector
     private var lastX = 0f
     private var needsReloadPadConfig = false
+
+    private var preparingBoot = false
+    private var gpuProgressDialog: ProgressDialog? = null
+    private val storagePermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) {
+        if (StoragePermission.isGranted()) {
+            prepareBoot()
+        } else {
+            showPreparationError("All files access is required before launching the game")
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -87,6 +111,73 @@ class RPCSXActivity : FragmentActivity() {
         val gamePath = intent.getStringExtra("path")!!
         RPCSX.lastPlayedGame = gamePath
 
+        if (StoragePermission.isGranted()) {
+            prepareBoot()
+        } else if (savedInstanceState == null) {
+            storagePermissionLauncher.launch(Intent(
+                Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
+                Uri.parse("package:$packageName")
+            ))
+        }
+    }
+
+    private fun prepareBoot() {
+        if (preparingBoot) return
+        preparingBoot = true
+        val gamePath = intent.getStringExtra("path") ?: return
+        lifecycleScope.launch {
+            try {
+                if (RPCSX.getState() == EmulatorState.Paused && RPCSX.activeGame.value == gamePath) {
+                    withContext(Dispatchers.IO) { RPCSX.instance.resume() }
+                    return@launch
+                }
+                if (RPCSX.getState() != EmulatorState.Stopped) {
+                    if (RPCSX.getState() != EmulatorState.Stopping) {
+                        withContext(Dispatchers.IO) { RPCSX.instance.kill() }
+                    }
+                    while (RPCSX.getState() != EmulatorState.Stopped) delay(300)
+                }
+                DefaultGpuDriver.configure(applicationContext) { current, total ->
+                    runOnUiThread {
+                        if (!isFinishing && !isDestroyed) {
+                            val dialog = gpuProgressDialog ?: ProgressDialog(this@RPCSXActivity).apply {
+                                setTitle("Configuring default GPU driver")
+                                setProgressStyle(ProgressDialog.STYLE_HORIZONTAL)
+                                setCancelable(false)
+                                max = 100
+                                show()
+                                gpuProgressDialog = this
+                            }
+                            dialog.isIndeterminate = total <= 0
+                            if (total > 0) dialog.progress = (current.toDouble() * 100 / total).toInt().coerceIn(0, 100)
+                        }
+                    }
+                }
+                gpuProgressDialog?.dismiss()
+                gpuProgressDialog = null
+                startBoot(gamePath)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e("DefaultGpuDriver", "Failed to configure GPU driver for $gamePath", e)
+                showPreparationError(e.message ?: "Failed to configure default GPU driver")
+            } finally {
+                gpuProgressDialog?.dismiss()
+                gpuProgressDialog = null
+            }
+        }
+    }
+
+    private fun showPreparationError(message: String) {
+        AlertDialog.Builder(this)
+            .setTitle(getString(R.string.unexpected_error))
+            .setMessage(message)
+            .setPositiveButton(android.R.string.ok) { _, _ -> finish() }
+            .setOnCancelListener { finish() }
+            .show()
+    }
+
+    private fun startBoot(gamePath: String) {
         bootThread = thread {
             if (RPCSX.getState() != EmulatorState.Stopped) {
                 val state = RPCSX.getState()
@@ -124,6 +215,8 @@ class RPCSXActivity : FragmentActivity() {
     }
 
     override fun onDestroy() {
+        gpuProgressDialog?.dismiss()
+        gpuProgressDialog = null
         super.onDestroy()
         RPCSX.state.value = EmulatorState.Paused
         unregisterUsbEventListener()

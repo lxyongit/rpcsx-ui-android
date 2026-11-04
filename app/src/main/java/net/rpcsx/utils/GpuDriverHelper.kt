@@ -3,6 +3,8 @@ package net.rpcsx.utils
 import android.content.Context
 import android.os.Build
 import android.util.Log
+import net.rpcsx.RPCSX
+import java.util.zip.ZipFile
 import kotlinx.serialization.SerializationException
 import java.io.File
 import java.io.IOException
@@ -62,6 +64,7 @@ object GpuDriverHelper {
         )
     }
 
+    @Synchronized
     fun installDriver(context: Context, stream: InputStream): GpuDriverInstallResult {
         val installTempDir =
             File(context.cacheDir.canonicalPath, GPU_DRIVER_INSTALL_TEMP_DIR).apply {
@@ -79,6 +82,7 @@ object GpuDriverHelper {
         return installUnpackedDriver(context, installTempDir)
     }
 
+    @Synchronized
     fun installDriver(context: Context, file: File): GpuDriverInstallResult {
         val installTempDir =
             File(context.cacheDir.canonicalPath, GPU_DRIVER_INSTALL_TEMP_DIR).apply {
@@ -137,6 +141,37 @@ object GpuDriverHelper {
         }
 
         return GpuDriverInstallResult.Success
+    }
+
+    @Synchronized
+    fun installAndSelectDriver(context: Context, file: File) {
+        val metadata = ZipFile(file).use { archive ->
+            val entry = archive.getEntry(GPU_DRIVER_META_FILE)
+                ?: throw IOException("Selected driver's metadata is missing")
+            val temporaryMetadata = File.createTempFile("gpu-meta-", ".json", context.cacheDir)
+            try {
+                archive.getInputStream(entry).use { input ->
+                    temporaryMetadata.outputStream().use { input.copyTo(it) }
+                }
+                GpuDriverMetadata.deserialize(temporaryMetadata)
+            } finally {
+                temporaryMetadata.delete()
+            }
+        }
+        val result = installDriver(context, file)
+        if (result != GpuDriverInstallResult.Success && result != GpuDriverInstallResult.AlreadyInstalled) {
+            throw IOException(resolveInstallResultToString(result))
+        }
+        val installed = getInstalledDrivers(context).entries.firstOrNull { it.value == metadata }
+            ?: throw IOException("Installed GPU driver was not found")
+        check(File(installed.key, metadata.libraryName).isFile) { "GPU driver library is missing" }
+        check(RPCSX.instance.setCustomDriver(installed.key.path, metadata.libraryName, RPCSX.nativeLibDirectory)) {
+            "Failed to load selected GPU driver"
+        }
+        GeneralSettings["selected_gpu_driver"] = metadata.label
+        GeneralSettings["gpu_driver_path"] = installed.key.path
+        GeneralSettings["gpu_driver_name"] = metadata.libraryName
+        GeneralSettings.sync()
     }
 
     fun getLibraryName(context: Context, driverLabel: String): String {
