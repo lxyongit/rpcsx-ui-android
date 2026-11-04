@@ -57,10 +57,11 @@ object RpcsxUpdater {
     private fun resolveLaunchIntent(context: Context): Intent? {
         return Intent.makeRestartActivityTask(
             android.content.ComponentName(context, MainActivity::class.java)
-        )
-            .setAction("net.rpcsx.action.RESTART")
-            .removeCategory(Intent.CATEGORY_LAUNCHER)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        ).apply {
+            action = "net.rpcsx.action.RESTART"
+            removeCategory(Intent.CATEGORY_LAUNCHER)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
     }
 
     fun getCurrentVersion(): String? {
