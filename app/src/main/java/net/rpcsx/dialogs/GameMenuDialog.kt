@@ -13,8 +13,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import net.rpcsx.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -51,7 +53,7 @@ fun GameMenuDialog(
                     .padding(24.dp)
             ) {
                 Text(
-                    text = "游戏菜单",
+                    text = stringResource(R.string.game_menu),
                     style = MaterialTheme.typography.headlineSmall,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -67,7 +69,7 @@ fun GameMenuDialog(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
-                        text = "调整按键布局",
+                        text = stringResource(R.string.adjust_control_layout),
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(12.dp),
@@ -84,7 +86,7 @@ fun GameMenuDialog(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
-                        text = "设置",
+                        text = stringResource(R.string.settings),
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(12.dp),
@@ -100,7 +102,7 @@ fun GameMenuDialog(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
-                        text = "退出",
+                        text = stringResource(R.string.exit_game),
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(12.dp),
@@ -115,7 +117,7 @@ fun GameMenuDialog(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
-                        text = "关闭",
+                        text = stringResource(R.string.close),
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(12.dp),

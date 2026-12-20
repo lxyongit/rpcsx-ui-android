@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="add">新增</string>
+    <string name="close">關閉</string>
+    <string name="error">錯誤</string>
+    <string name="export">匯出</string>
+    <string name="import_">匯入</string>
+    <string name="none">無</string>
+    <string name="reset">重設</string>
+
+    <!-- AppNavHost -->
+    <string name="about">關於</string>
+    <string name="copied_to_clipboard">已複製到剪貼簿</string>
+    <string name="device_info">裝置資訊</string>
+    <string name="driver_download_channel">GPU 驅動程式下載來源</string>
+    <string name="edit_overlay">編輯觸控配置</string>
+    <string name="firmware">韌體</string>
+    <string name="rpcsx_download_channel">RPCSX 下載來源</string>
+    <string name="settings">設定</string>
+    <string name="ui_update_channel">RPCSX UI Android 更新來源</string>
+
+    <!-- FileUtil -->
+    <string name="installing_dir">正在安裝資料夾…</string>
+
+    <!-- GamesScreen -->
+    <string name="current_and_new_version">目前版本：%1$s\n新版本：%2$s</string>
+    <string name="deleting_game">正在刪除遊戲…</string>
+    <string name="delete">刪除</string>
+    <string name="downloading_latest_rpcsx">正在下載最新版 RPCSX…</string>
+    <string name="downloading_rpcsx">正在下載 RPCSX %1$s…</string>
+    <string name="downloading_ui">正在下載 RPCSX UI Android %1$s…</string>
+    <string name="failed_to_delete_game_cache">無法刪除遊戲快取</string>
+    <string name="failed_to_download_rpcsx">無法下載 RPCSX</string>
+    <string name="game_compiling_not_finished">遊戲編譯尚未完成</string>
+    <string name="game_require_key">此遊戲需要金鑰才能執行</string>
+    <string name="install_custom_version">安裝自訂版本</string>
+    <string name="installing_firmware">正在安裝韌體…</string>
+    <string name="install_firmware_to_continue">請先安裝所需的韌體。</string>
+    <string name="install_rap_file">安裝 RAP 檔案</string>
+    <string name="license_installation">安裝授權</string>
+    <string name="missing_firmware">缺少韌體</string>
+    <string name="missing_key">缺少金鑰</string>
+    <string name="missing_rpcsx_lib">缺少 RPCSX 程式庫</string>
+    <string name="preparing_bundled_firmware">正在準備內附韌體…</string>
+    <string name="progress_percent">%1$d%%</string>
+    <string name="retry">重試</string>
+    <string name="rpcsx_update_available">有 RPCSX 更新</string>
+    <string name="ui_update_available">有介面更新</string>
+    <string name="unexpected_error">發生非預期錯誤</string>
+    <string name="update">更新</string>
+    <string name="firmware_installation_may_take_a_while">首次安裝韌體時，RPCSX 需要複製和處理系統檔案，可能需要幾分鐘。</string>
+    <string name="wait_until_firmware_install">請等待韌體安裝完成後再繼續。</string>
+    <string name="wait_until_game_compile">請等待遊戲編譯完成後再繼續。</string>
+
+    <!-- GpuDriversScreen -->
+    <string name="choose">選取</string>
+    <string name="download">下載</string>
+    <string name="downloading">正在下載…</string>
+    <string name="drivers">驅動程式</string>
+    <string name="failed_to_load_selected_driver">無法載入所選的驅動程式</string>
+    <string name="fetching">正在擷取資料…</string>
+    <string name="install">安裝</string>
+    <string name="installing">正在安裝…</string>
+    <string name="please_wait">請稍候</string>
+    <string name="select_driver">選取 GPU 驅動程式</string>
+
+    <!-- MainActivity -->
+    <string name="failed_to_load_new_version">無法載入新版本，已還原上一版本。</string>
+    <string name="failed_to_update_rpcsx">無法更新 RPCSX</string>
+    <string name="installation_progress">安裝進度</string>
+
+    <!-- OverlayEditActivity -->
+    <string name="ask_if_reset_button">要重設 %1$s 嗎？</string>
+    <string name="ask_if_reset_button_description">確定要重設 %1$s 嗎？</string>
+    <string name="control_panel">控制面板</string>
+    <string name="editing">正在編輯</string>
+    <string name="opacity">不透明度</string>
+    <string name="scale">縮放比例</string>
+
+    <!-- PrecompilerService -->
+    <string name="firmware_installation">韌體安裝</string>
+    <string name="package_installation">套件安裝</string>
+
+    <!-- RPCSXActivity -->
+    <string name="error_with_msg">錯誤：%1$s</string>
+    <string name="failed_to_boot">無法啟動</string>
+
+    <!-- RpcsxUpdater -->
+    <string name="restart_ui_to_apply_change">請重新啟動 RPCSX UI 以套用變更</string>
+
+    <!-- SettingsScreen -->
+    <string name="active_user">目前使用者</string>
+    <string name="advanced_settings">進階設定</string>
+    <string name="advanced_settings_description">調整模擬器的進階選項</string>
+    <string name="ask_if_reset_key">要將「%1$s」重設為預設值嗎？</string>
+    <string name="controls">控制</string>
+    <string name="controls_description">設定控制器</string>
+    <string name="check_rpcsx_update">檢查 RPCSX 更新</string>
+    <string name="check_rpcsx_update_description">目前版本：%1$s</string>
+    <string name="checking_rpcsx_update">正在檢查 RPCSX 更新…</string>
+    <string name="custom_driver">自訂 GPU 驅動程式</string>
+    <string name="custom_driver_description">安裝其他驅動程式，可能改善效能或模擬準確度</string>
+    <string name="custom_driver_not_supported">不支援自訂驅動程式</string>
+    <string name="custom_driver_not_supported_description">此裝置目前無法載入自訂驅動程式。</string>
+    <string name="download_channels">下載來源</string>
+    <string name="enable_haptic_feedback">啟用觸覺回饋</string>
+    <string name="failed_to_assign_value">無法將 %2$s 設為 %1$s</string>
+    <string name="failed_to_reset_key">無法重設 %1$s</string>
+    <string name="failed_to_view_internal_dir">無法查看內部資料夾</string>
+    <string name="gamepad_overlay">螢幕控制器</string>
+    <string name="install_custom_rpcsx_lib">安裝自訂 RPCSX 程式庫</string>
+    <string name="key_mappings">按鍵配置</string>
+    <string name="log_not_found">找不到記錄檔</string>
+    <string name="manage_settings">管理設定</string>
+    <string name="no_rpcsx_update_available">RPCSX 已是最新版本。</string>
+    <string name="no_activity_to_handle_action">沒有可執行此操作的應用程式</string>
+    <string name="perform_input">請按下要設定的控制鍵</string>
+    <string name="reset_setting">重設設定</string>
+    <string name="search">搜尋</string>
+    <string name="share_log">分享記錄檔</string>
+    <string name="share_log_description">分享 RPCSX 的記錄檔以協助排查問題</string>
+    <string name="users">使用者</string>
+    <string name="view_internal_dir">查看內部資料夾</string>
+    <string name="view_internal_dir_description">在檔案管理員中開啟 RPCSX 的內部資料夾</string>
+
+    <!-- SliderPreference -->
+    <string name="slider_value_supporting">數值必須介於 %2$.0f 和 %3$.0f 之間，且為步進值 %1$d 的整數倍</string>
+    <string name="value">數值</string>
+
+    <!-- UiUpdater -->
+    <string name="failed_to_update_ui">無法更新介面</string>
+    <string name="permission_required">需要權限</string>
+    <string name="permission_required_description">請允許安裝來自此來源的應用程式，才能進行更新。</string>
+    <string name="failed_to_install_package">無法安裝套件</string>
+    <string name="failed_to_open_install_file">無法開啟安裝檔案</string>
+    <string name="installing_package_step">正在安裝套件 %1$d/%2$d…</string>
+    <string name="package_already_installed">套件已安裝。</string>
+    <string name="rap_requires_installed_game">請先安裝對應的遊戲，再安裝 RAP/EDAT 檔案。</string>
+    <string name="rap_already_installed">RAP/EDAT 檔案已安裝。</string>
+    <string name="unsupported_ps3_boot_title">不支援的啟動方式</string>
+    <string name="unsupported_ps3_boot_message">RPCSX 目前僅支援執行已安裝的 PS3 遊戲及安裝套件。若要直接啟動 ISO，請使用 APS3E。</string>
+
+    <!-- UpdateChannelListScreen -->
+    <string name="enter_repo_url">輸入儲存庫網址</string>
+    <string name="select_repo">選取儲存庫</string>
+
+    <!-- UsersScreen -->
+    <string name="ask_if_stop_emu">要停止模擬器嗎？</string>
+    <string name="ask_if_stop_emu_description">切換使用者前，必須先停止模擬器。\n\n要立即停止模擬器嗎？</string>
+
+    <!-- GameMenuDialog -->
+    <string name="game_menu">遊戲選單</string>
+    <string name="adjust_control_layout">調整按鍵配置</string>
+    <string name="exit_game">退出遊戲</string>
+
+    <!-- Overlay editor -->
+    <string name="directional_pad">方向鍵</string>
+    <string name="face_buttons">動作按鍵</string>
+    <string name="move_up">向上移動</string>
+    <string name="move_down">向下移動</string>
+    <string name="move_left">向左移動</string>
+    <string name="move_right">向右移動</string>
+    <string name="open_control_panel">開啟控制面板</string>
+
+    <!-- Navigation and accessibility -->
+    <string name="add_source">新增來源</string>
+    <string name="game_is_locked">遊戲已鎖定</string>
+    <string name="open_menu">開啟選單</string>
+    <string name="select_game">選取遊戲</string>
+    <string name="select_folder">選取資料夾</string>
+
+    <!-- Game launch and permissions -->
+    <string name="game_requires_all_files_access">請先允許存取所有檔案，再啟動遊戲。</string>
+    <string name="game_requires_storage_access">請先允許存取儲存空間，再啟動遊戲。</string>
+    <string name="failed_to_prepare_game">無法準備遊戲</string>
+
+    <!-- GPU driver configuration -->
+    <string name="gpu_driver_path_must_be_absolute">GPU 驅動程式必須使用絕對路徑。</string>
+    <string name="configuring_gpu_driver">正在設定 GPU 驅動程式…</string>
+    <string name="configuring_gpu_driver_description">正在安裝並選用指定的 GPU 驅動程式</string>
+    <string name="configuring_default_gpu_driver">正在設定預設 GPU 驅動程式…</string>
+    <string name="gpu_driver_configured">已設定 GPU 驅動程式</string>
+    <string name="failed_to_install_gpu_driver">無法安裝 GPU 驅動程式</string>
+    <string name="system_gpu_driver">系統驅動程式</string>
+    <string name="system_gpu_driver_description">裝置內建的 GPU 驅動程式</string>
+    <string name="install_gpu_driver">安裝 GPU 驅動程式</string>
+    <string name="failed_to_fetch_gpu_drivers">無法取得 %1$s 的 GPU 驅動程式清單</string>
+    <string name="gpu_driver_installed">已安裝 GPU 驅動程式</string>
+    <string name="gpu_driver_invalid_archive">GPU 驅動程式壓縮檔無效</string>
+    <string name="gpu_driver_missing_metadata">缺少所選驅動程式的中繼資料。</string>
+    <string name="gpu_driver_invalid_metadata">所選驅動程式的中繼資料無效。</string>
+    <string name="gpu_driver_unsupported_android">目前的 Android 版本不支援所選的驅動程式。</string>
+    <string name="gpu_driver_already_installed">所選的驅動程式已安裝。</string>
+    <string name="gpu_driver_not_found">找不到已安裝的 GPU 驅動程式。</string>
+    <string name="gpu_driver_missing_library">缺少 GPU 驅動程式的程式庫。</string>
+
+    <!-- RpcsxUpdater -->
+    <string name="failed_to_fetch_rpcsx_download_info">無法取得 RPCSX 的下載資訊。</string>
+</resources>

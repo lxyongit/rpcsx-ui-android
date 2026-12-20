@@ -410,7 +410,7 @@ fun GameItem(game: Game) {
 
                             Icon(
                                 painter = painterResource(id = R.drawable.ic_lock),
-                                contentDescription = "Game is locked",
+                                contentDescription = stringResource(R.string.game_is_locked),
                                 modifier = Modifier
                                     .size(30.dp)
                                     .padding(7.dp)

@@ -100,7 +100,7 @@ fun OverlayEditScreen(
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = Color.White
             ) {
-                Icon(painterResource(id = R.drawable.ic_keyboard_arrow_down), contentDescription = "Open Control Panel")
+                Icon(painterResource(id = R.drawable.ic_keyboard_arrow_down), contentDescription = stringResource(R.string.open_control_panel))
             }
         }
 

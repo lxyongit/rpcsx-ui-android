@@ -700,7 +700,7 @@ fun GamesDestination(
                         }) {
                             Icon(
                                 painter = painterResource(id = R.drawable.ic_menu),
-                                contentDescription = "Open menu"
+                                contentDescription = stringResource(R.string.open_menu)
                             )
                         }
                     },
@@ -757,7 +757,7 @@ fun DropUpFloatingActionButton(
                     ) {
                         Icon(
                             painter = painterResource(id = R.drawable.ic_description),
-                            contentDescription = "Select Game"
+                            contentDescription = stringResource(R.string.select_game)
                         )
                     }
                     FloatingActionButton(
@@ -766,7 +766,7 @@ fun DropUpFloatingActionButton(
                     ) {
                         Icon(
                             painter = painterResource(id = R.drawable.ic_folder),
-                            contentDescription = "Select Folder"
+                            contentDescription = stringResource(R.string.select_folder)
                         )
                     }
                 }
@@ -775,7 +775,7 @@ fun DropUpFloatingActionButton(
             FloatingActionButton(
                 onClick = { expanded = !expanded }
             ) {
-                Icon(painter = painterResource(id = R.drawable.ic_add), contentDescription = "Add")
+                Icon(painter = painterResource(id = R.drawable.ic_add), contentDescription = stringResource(R.string.add))
             }
         }
     }

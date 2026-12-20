@@ -134,6 +134,7 @@
     <string name="failed_to_install_package">安装包失败</string>
     <string name="failed_to_open_install_file">打开安装文件失败</string>
     <string name="installing_package_step">正在安装包 %1$d/%2$d…</string>
+    <string name="package_already_installed">软件包已安装。</string>
     <string name="rap_requires_installed_game">RAP/EDAT 文件必须为已安装的游戏安装。</string>
     <string name="rap_already_installed">RAP/EDAT 已安装。</string>
     <string name="unsupported_ps3_boot_title">不支持的启动类型</string>
@@ -146,4 +147,53 @@
     <!-- UsersScreen -->
     <string name="ask_if_stop_emu">停止模拟器？</string>
     <string name="ask_if_stop_emu_description">为了更换用户，您必须先停止模拟器。\n\n要停止模拟器吗？</string>
+
+    <!-- GameMenuDialog -->
+    <string name="game_menu">游戏菜单</string>
+    <string name="adjust_control_layout">调整按键布局</string>
+    <string name="exit_game">退出游戏</string>
+
+    <!-- Overlay editor -->
+    <string name="directional_pad">方向键</string>
+    <string name="face_buttons">动作按键</string>
+    <string name="move_up">向上移动</string>
+    <string name="move_down">向下移动</string>
+    <string name="move_left">向左移动</string>
+    <string name="move_right">向右移动</string>
+    <string name="open_control_panel">打开控制面板</string>
+
+    <!-- Navigation and accessibility -->
+    <string name="add_source">添加来源</string>
+    <string name="game_is_locked">游戏已锁定</string>
+    <string name="open_menu">打开菜单</string>
+    <string name="select_game">选择游戏</string>
+    <string name="select_folder">选择文件夹</string>
+
+    <!-- Game launch and permissions -->
+    <string name="game_requires_all_files_access">请先允许访问所有文件，再启动游戏。</string>
+    <string name="game_requires_storage_access">请先允许访问存储空间，再启动游戏。</string>
+    <string name="failed_to_prepare_game">无法准备游戏</string>
+
+    <!-- GPU driver configuration -->
+    <string name="gpu_driver_path_must_be_absolute">GPU 驱动必须使用绝对路径。</string>
+    <string name="configuring_gpu_driver">正在配置 GPU 驱动…</string>
+    <string name="configuring_gpu_driver_description">正在安装并选择指定的 GPU 驱动</string>
+    <string name="configuring_default_gpu_driver">正在配置默认 GPU 驱动…</string>
+    <string name="gpu_driver_configured">已配置 GPU 驱动</string>
+    <string name="failed_to_install_gpu_driver">无法安装 GPU 驱动</string>
+    <string name="system_gpu_driver">系统驱动</string>
+    <string name="system_gpu_driver_description">设备自带的 GPU 驱动</string>
+    <string name="install_gpu_driver">安装 GPU 驱动</string>
+    <string name="failed_to_fetch_gpu_drivers">无法获取 %1$s 的 GPU 驱动列表</string>
+    <string name="gpu_driver_installed">已安装 GPU 驱动</string>
+    <string name="gpu_driver_invalid_archive">GPU 驱动压缩包无效</string>
+    <string name="gpu_driver_missing_metadata">缺少所选驱动的元数据。</string>
+    <string name="gpu_driver_invalid_metadata">所选驱动的元数据无效。</string>
+    <string name="gpu_driver_unsupported_android">当前 Android 版本不支持所选驱动。</string>
+    <string name="gpu_driver_already_installed">所选驱动已安装。</string>
+    <string name="gpu_driver_not_found">找不到已安装的 GPU 驱动。</string>
+    <string name="gpu_driver_missing_library">缺少 GPU 驱动库。</string>
+
+    <!-- RpcsxUpdater -->
+    <string name="failed_to_fetch_rpcsx_download_info">无法获取 RPCSX 的下载信息。</string>
 </resources>

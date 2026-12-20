@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="add">추가</string>
+    <string name="close">닫기</string>
+    <string name="error">오류</string>
+    <string name="export">내보내기</string>
+    <string name="import_">가져오기</string>
+    <string name="none">없음</string>
+    <string name="reset">초기화</string>
+
+    <!-- AppNavHost -->
+    <string name="about">앱 정보</string>
+    <string name="copied_to_clipboard">클립보드에 복사했습니다</string>
+    <string name="device_info">기기 정보</string>
+    <string name="driver_download_channel">GPU 드라이버 다운로드 채널</string>
+    <string name="edit_overlay">화면 조작 버튼 편집</string>
+    <string name="firmware">펌웨어</string>
+    <string name="rpcsx_download_channel">RPCSX 다운로드 채널</string>
+    <string name="settings">설정</string>
+    <string name="ui_update_channel">RPCSX UI Android 업데이트 채널</string>
+
+    <!-- FileUtil -->
+    <string name="installing_dir">폴더 설치 중…</string>
+
+    <!-- GamesScreen -->
+    <string name="current_and_new_version">현재 버전: %1$s\n새 버전: %2$s</string>
+    <string name="deleting_game">게임 삭제 중…</string>
+    <string name="delete">삭제</string>
+    <string name="downloading_latest_rpcsx">최신 RPCSX 다운로드 중…</string>
+    <string name="downloading_rpcsx">RPCSX %1$s 다운로드 중…</string>
+    <string name="downloading_ui">RPCSX UI Android %1$s 다운로드 중…</string>
+    <string name="failed_to_delete_game_cache">게임 캐시를 삭제하지 못했습니다</string>
+    <string name="failed_to_download_rpcsx">RPCSX를 다운로드하지 못했습니다</string>
+    <string name="game_compiling_not_finished">게임 컴파일이 아직 끝나지 않았습니다</string>
+    <string name="game_require_key">이 게임을 실행하려면 키가 필요합니다</string>
+    <string name="install_custom_version">사용자 지정 버전 설치</string>
+    <string name="installing_firmware">펌웨어 설치 중…</string>
+    <string name="install_firmware_to_continue">계속하려면 필요한 펌웨어를 설치하세요.</string>
+    <string name="install_rap_file">RAP 파일 설치</string>
+    <string name="license_installation">라이선스 설치</string>
+    <string name="missing_firmware">펌웨어 없음</string>
+    <string name="missing_key">키 없음</string>
+    <string name="missing_rpcsx_lib">RPCSX 라이브러리 없음</string>
+    <string name="preparing_bundled_firmware">포함된 펌웨어 준비 중…</string>
+    <string name="progress_percent">%1$d%%</string>
+    <string name="retry">다시 시도</string>
+    <string name="rpcsx_update_available">RPCSX 업데이트 가능</string>
+    <string name="ui_update_available">UI 업데이트 가능</string>
+    <string name="unexpected_error">예기치 않은 오류</string>
+    <string name="update">업데이트</string>
+    <string name="firmware_installation_may_take_a_while">펌웨어를 처음 설치할 때 RPCSX에서 시스템 파일을 복사하고 처리하는 데 몇 분이 걸릴 수 있습니다.</string>
+    <string name="wait_until_firmware_install">펌웨어 설치가 완료될 때까지 기다려 주세요.</string>
+    <string name="wait_until_game_compile">게임 컴파일이 완료될 때까지 기다려 주세요.</string>
+
+    <!-- GpuDriversScreen -->
+    <string name="choose">선택</string>
+    <string name="download">다운로드</string>
+    <string name="downloading">다운로드 중…</string>
+    <string name="drivers">드라이버</string>
+    <string name="failed_to_load_selected_driver">선택한 드라이버를 불러오지 못했습니다</string>
+    <string name="fetching">데이터 가져오는 중…</string>
+    <string name="install">설치</string>
+    <string name="installing">설치 중…</string>
+    <string name="please_wait">잠시 기다려 주세요</string>
+    <string name="select_driver">GPU 드라이버 선택</string>
+
+    <!-- MainActivity -->
+    <string name="failed_to_load_new_version">새 버전을 불러오지 못해 이전 버전으로 복원했습니다.</string>
+    <string name="failed_to_update_rpcsx">RPCSX를 업데이트하지 못했습니다</string>
+    <string name="installation_progress">설치 진행률</string>
+
+    <!-- OverlayEditActivity -->
+    <string name="ask_if_reset_button">%1$s 초기화</string>
+    <string name="ask_if_reset_button_description">%1$s 항목을 초기화할까요?</string>
+    <string name="control_panel">조작 패널</string>
+    <string name="editing">편집 중</string>
+    <string name="opacity">불투명도</string>
+    <string name="scale">크기</string>
+
+    <!-- PrecompilerService -->
+    <string name="firmware_installation">펌웨어 설치</string>
+    <string name="package_installation">패키지 설치</string>
+
+    <!-- RPCSXActivity -->
+    <string name="error_with_msg">오류: %1$s</string>
+    <string name="failed_to_boot">실행하지 못했습니다</string>
+
+    <!-- RpcsxUpdater -->
+    <string name="restart_ui_to_apply_change">변경 사항을 적용하려면 RPCSX UI를 다시 시작하세요</string>
+
+    <!-- SettingsScreen -->
+    <string name="active_user">현재 사용자</string>
+    <string name="advanced_settings">고급 설정</string>
+    <string name="advanced_settings_description">에뮬레이터의 고급 옵션을 설정합니다</string>
+    <string name="ask_if_reset_key">‘%1$s’ 항목을 기본값으로 되돌릴까요?</string>
+    <string name="controls">조작</string>
+    <string name="controls_description">컨트롤러를 설정합니다</string>
+    <string name="check_rpcsx_update">RPCSX 업데이트 확인</string>
+    <string name="check_rpcsx_update_description">현재 버전: %1$s</string>
+    <string name="checking_rpcsx_update">RPCSX 업데이트 확인 중…</string>
+    <string name="custom_driver">사용자 지정 GPU 드라이버</string>
+    <string name="custom_driver_description">다른 드라이버를 설치하면 성능이나 에뮬레이션 정확도가 향상될 수 있습니다</string>
+    <string name="custom_driver_not_supported">사용자 지정 드라이버 미지원</string>
+    <string name="custom_driver_not_supported_description">이 기기에서는 현재 사용자 지정 드라이버를 불러올 수 없습니다.</string>
+    <string name="download_channels">다운로드 채널</string>
+    <string name="enable_haptic_feedback">햅틱 피드백 사용</string>
+    <string name="failed_to_assign_value">%2$s 항목에 %1$s 값을 지정하지 못했습니다</string>
+    <string name="failed_to_reset_key">%1$s 항목을 초기화하지 못했습니다</string>
+    <string name="failed_to_view_internal_dir">내부 폴더를 열지 못했습니다</string>
+    <string name="gamepad_overlay">화면 게임패드</string>
+    <string name="install_custom_rpcsx_lib">사용자 지정 RPCSX 라이브러리 설치</string>
+    <string name="key_mappings">버튼 매핑</string>
+    <string name="log_not_found">로그 파일을 찾을 수 없습니다</string>
+    <string name="manage_settings">설정 관리</string>
+    <string name="no_rpcsx_update_available">RPCSX가 최신 버전입니다.</string>
+    <string name="no_activity_to_handle_action">이 작업을 처리할 수 있는 앱이 없습니다</string>
+    <string name="perform_input">지정할 버튼을 누르세요</string>
+    <string name="reset_setting">설정 초기화</string>
+    <string name="search">검색</string>
+    <string name="share_log">로그 공유</string>
+    <string name="share_log_description">문제 해결에 도움이 되도록 RPCSX 로그 파일을 공유합니다</string>
+    <string name="users">사용자</string>
+    <string name="view_internal_dir">내부 폴더 보기</string>
+    <string name="view_internal_dir_description">파일 관리자에서 RPCSX 내부 폴더를 엽니다</string>
+
+    <!-- SliderPreference -->
+    <string name="slider_value_supporting">값은 %2$.0f에서 %3$.0f 사이의 %1$d 배수여야 합니다</string>
+    <string name="value">값</string>
+
+    <!-- UiUpdater -->
+    <string name="failed_to_update_ui">UI를 업데이트하지 못했습니다</string>
+    <string name="permission_required">권한 필요</string>
+    <string name="permission_required_description">업데이트하려면 이 출처의 앱 설치를 허용하세요.</string>
+    <string name="failed_to_install_package">패키지를 설치하지 못했습니다</string>
+    <string name="failed_to_open_install_file">설치 파일을 열지 못했습니다</string>
+    <string name="installing_package_step">패키지 설치 중(%1$d/%2$d)…</string>
+    <string name="package_already_installed">이미 설치된 패키지입니다.</string>
+    <string name="rap_requires_installed_game">RAP/EDAT 파일을 설치하기 전에 해당 게임을 먼저 설치하세요.</string>
+    <string name="rap_already_installed">이미 설치된 RAP/EDAT 파일입니다.</string>
+    <string name="unsupported_ps3_boot_title">지원되지 않는 실행 방식</string>
+    <string name="unsupported_ps3_boot_message">RPCSX는 현재 설치된 PS3 게임 실행과 패키지 설치만 지원합니다. ISO를 직접 실행하려면 APS3E를 사용하세요.</string>
+
+    <!-- UpdateChannelListScreen -->
+    <string name="enter_repo_url">저장소 URL 입력</string>
+    <string name="select_repo">저장소 선택</string>
+
+    <!-- UsersScreen -->
+    <string name="ask_if_stop_emu">에뮬레이터를 중지할까요?</string>
+    <string name="ask_if_stop_emu_description">사용자를 변경하려면 먼저 에뮬레이터를 중지해야 합니다.\n\n지금 중지할까요?</string>
+
+    <!-- GameMenuDialog -->
+    <string name="game_menu">게임 메뉴</string>
+    <string name="adjust_control_layout">버튼 배치 조정</string>
+    <string name="exit_game">게임 종료</string>
+
+    <!-- Overlay editor -->
+    <string name="directional_pad">방향 패드</string>
+    <string name="face_buttons">동작 버튼</string>
+    <string name="move_up">위로 이동</string>
+    <string name="move_down">아래로 이동</string>
+    <string name="move_left">왼쪽으로 이동</string>
+    <string name="move_right">오른쪽으로 이동</string>
+    <string name="open_control_panel">조작 패널 열기</string>
+
+    <!-- Navigation and accessibility -->
+    <string name="add_source">소스 추가</string>
+    <string name="game_is_locked">잠긴 게임</string>
+    <string name="open_menu">메뉴 열기</string>
+    <string name="select_game">게임 선택</string>
+    <string name="select_folder">폴더 선택</string>
+
+    <!-- Game launch and permissions -->
+    <string name="game_requires_all_files_access">게임을 실행하기 전에 모든 파일에 대한 접근을 허용하세요.</string>
+    <string name="game_requires_storage_access">게임을 실행하기 전에 저장공간에 대한 접근을 허용하세요.</string>
+    <string name="failed_to_prepare_game">게임 실행을 준비하지 못했습니다</string>
+
+    <!-- GPU driver configuration -->
+    <string name="gpu_driver_path_must_be_absolute">GPU 드라이버 경로는 절대 경로여야 합니다.</string>
+    <string name="configuring_gpu_driver">GPU 드라이버 설정 중…</string>
+    <string name="configuring_gpu_driver_description">요청한 GPU 드라이버를 설치하고 선택하는 중</string>
+    <string name="configuring_default_gpu_driver">기본 GPU 드라이버 설정 중…</string>
+    <string name="gpu_driver_configured">GPU 드라이버를 설정했습니다</string>
+    <string name="failed_to_install_gpu_driver">GPU 드라이버를 설치하지 못했습니다</string>
+    <string name="system_gpu_driver">시스템 드라이버</string>
+    <string name="system_gpu_driver_description">기기에서 제공하는 GPU 드라이버</string>
+    <string name="install_gpu_driver">GPU 드라이버 설치</string>
+    <string name="failed_to_fetch_gpu_drivers">%1$s에서 GPU 드라이버 목록을 가져오지 못했습니다</string>
+    <string name="gpu_driver_installed">GPU 드라이버를 설치했습니다</string>
+    <string name="gpu_driver_invalid_archive">GPU 드라이버 압축 파일이 올바르지 않습니다</string>
+    <string name="gpu_driver_missing_metadata">선택한 드라이버의 메타데이터가 없습니다.</string>
+    <string name="gpu_driver_invalid_metadata">선택한 드라이버의 메타데이터가 올바르지 않습니다.</string>
+    <string name="gpu_driver_unsupported_android">이 Android 버전에서는 선택한 드라이버를 사용할 수 없습니다.</string>
+    <string name="gpu_driver_already_installed">선택한 드라이버는 이미 설치되어 있습니다.</string>
+    <string name="gpu_driver_not_found">설치된 GPU 드라이버를 찾지 못했습니다.</string>
+    <string name="gpu_driver_missing_library">GPU 드라이버 라이브러리가 없습니다.</string>
+
+    <!-- RpcsxUpdater -->
+    <string name="failed_to_fetch_rpcsx_download_info">RPCSX 다운로드 정보를 가져오지 못했습니다.</string>
+</resources>

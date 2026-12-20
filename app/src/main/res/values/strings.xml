@@ -149,4 +149,53 @@
     <!-- UsersScreen -->
     <string name="ask_if_stop_emu">Stop Emulator?</string>
     <string name="ask_if_stop_emu_description">In order to change the user, you have to stop the emulator first.\n\nStop the emulator now?</string>
+
+    <!-- GameMenuDialog -->
+    <string name="game_menu">Game menu</string>
+    <string name="adjust_control_layout">Adjust button layout</string>
+    <string name="exit_game">Exit game</string>
+
+    <!-- Overlay editor -->
+    <string name="directional_pad">Directional pad</string>
+    <string name="face_buttons">Face buttons</string>
+    <string name="move_up">Move up</string>
+    <string name="move_down">Move down</string>
+    <string name="move_left">Move left</string>
+    <string name="move_right">Move right</string>
+    <string name="open_control_panel">Open control panel</string>
+
+    <!-- Navigation and accessibility -->
+    <string name="add_source">Add source</string>
+    <string name="game_is_locked">Game is locked</string>
+    <string name="open_menu">Open menu</string>
+    <string name="select_game">Select a game</string>
+    <string name="select_folder">Select a folder</string>
+
+    <!-- Game launch and permissions -->
+    <string name="game_requires_all_files_access">Allow access to all files before launching the game.</string>
+    <string name="game_requires_storage_access">Allow storage access before launching the game.</string>
+    <string name="failed_to_prepare_game">Could not prepare the game</string>
+
+    <!-- GPU driver configuration -->
+    <string name="gpu_driver_path_must_be_absolute">The GPU driver path must be absolute.</string>
+    <string name="configuring_gpu_driver">Configuring GPU driver…</string>
+    <string name="configuring_gpu_driver_description">Installing and selecting the requested GPU driver</string>
+    <string name="configuring_default_gpu_driver">Configuring default GPU driver…</string>
+    <string name="gpu_driver_configured">GPU driver configured</string>
+    <string name="failed_to_install_gpu_driver">Could not install the GPU driver</string>
+    <string name="system_gpu_driver">System driver</string>
+    <string name="system_gpu_driver_description">The GPU driver provided by your device</string>
+    <string name="install_gpu_driver">Install a GPU driver</string>
+    <string name="failed_to_fetch_gpu_drivers">Could not list the GPU drivers in %1$s</string>
+    <string name="gpu_driver_installed">GPU driver installed</string>
+    <string name="gpu_driver_invalid_archive">Invalid GPU driver archive</string>
+    <string name="gpu_driver_missing_metadata">The selected driver is missing its metadata.</string>
+    <string name="gpu_driver_invalid_metadata">The selected driver has invalid metadata.</string>
+    <string name="gpu_driver_unsupported_android">This version of Android does not support the selected driver.</string>
+    <string name="gpu_driver_already_installed">The selected driver is already installed.</string>
+    <string name="gpu_driver_not_found">Could not find the installed GPU driver.</string>
+    <string name="gpu_driver_missing_library">The GPU driver library is missing.</string>
+
+    <!-- RpcsxUpdater -->
+    <string name="failed_to_fetch_rpcsx_download_info">Could not retrieve RPCSX download information.</string>
 </resources>

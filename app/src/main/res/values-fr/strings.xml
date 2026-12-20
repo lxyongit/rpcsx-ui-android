@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="add">Ajouter</string>
+    <string name="close">Fermer</string>
+    <string name="error">Erreur</string>
+    <string name="export">Exporter</string>
+    <string name="import_">Importer</string>
+    <string name="none">Aucun</string>
+    <string name="reset">Réinitialiser</string>
+
+    <!-- AppNavHost -->
+    <string name="about">À propos</string>
+    <string name="copied_to_clipboard">Copié dans le presse-papiers</string>
+    <string name="device_info">Informations sur l’appareil</string>
+    <string name="driver_download_channel">Canal de téléchargement des pilotes GPU</string>
+    <string name="edit_overlay">Modifier les commandes à l’écran</string>
+    <string name="firmware">Micrologiciel</string>
+    <string name="rpcsx_download_channel">Canal de téléchargement de RPCSX</string>
+    <string name="settings">Paramètres</string>
+    <string name="ui_update_channel">Canal de mise à jour de RPCSX UI Android</string>
+
+    <!-- FileUtil -->
+    <string name="installing_dir">Installation du dossier…</string>
+
+    <!-- GamesScreen -->
+    <string name="current_and_new_version">Version actuelle : %1$s\nNouvelle version : %2$s</string>
+    <string name="deleting_game">Suppression du jeu…</string>
+    <string name="delete">Supprimer</string>
+    <string name="downloading_latest_rpcsx">Téléchargement de la dernière version de RPCSX…</string>
+    <string name="downloading_rpcsx">Téléchargement de RPCSX %1$s…</string>
+    <string name="downloading_ui">Téléchargement de RPCSX UI Android %1$s…</string>
+    <string name="failed_to_delete_game_cache">Impossible de supprimer le cache du jeu</string>
+    <string name="failed_to_download_rpcsx">Impossible de télécharger RPCSX</string>
+    <string name="game_compiling_not_finished">La compilation du jeu n’est pas terminée</string>
+    <string name="game_require_key">Ce jeu nécessite une clé</string>
+    <string name="install_custom_version">Installer une version personnalisée</string>
+    <string name="installing_firmware">Installation du micrologiciel…</string>
+    <string name="install_firmware_to_continue">Installez le micrologiciel requis pour continuer.</string>
+    <string name="install_rap_file">Installer un fichier RAP</string>
+    <string name="license_installation">Installation de la licence</string>
+    <string name="missing_firmware">Micrologiciel manquant</string>
+    <string name="missing_key">Clé manquante</string>
+    <string name="missing_rpcsx_lib">Bibliothèque RPCSX manquante</string>
+    <string name="preparing_bundled_firmware">Préparation du micrologiciel fourni…</string>
+    <string name="progress_percent">%1$d %%</string>
+    <string name="retry">Réessayer</string>
+    <string name="rpcsx_update_available">Mise à jour de RPCSX disponible</string>
+    <string name="ui_update_available">Mise à jour de l’interface disponible</string>
+    <string name="unexpected_error">Erreur inattendue</string>
+    <string name="update">Mettre à jour</string>
+    <string name="firmware_installation_may_take_a_while">La première installation du micrologiciel peut prendre plusieurs minutes, le temps que RPCSX copie et traite les fichiers système.</string>
+    <string name="wait_until_firmware_install">Attendez la fin de l’installation du micrologiciel pour continuer.</string>
+    <string name="wait_until_game_compile">Attendez la fin de la compilation du jeu pour continuer.</string>
+
+    <!-- GpuDriversScreen -->
+    <string name="choose">Choisir</string>
+    <string name="download">Télécharger</string>
+    <string name="downloading">Téléchargement…</string>
+    <string name="drivers">Pilotes</string>
+    <string name="failed_to_load_selected_driver">Impossible de charger le pilote sélectionné</string>
+    <string name="fetching">Récupération des données…</string>
+    <string name="install">Installer</string>
+    <string name="installing">Installation…</string>
+    <string name="please_wait">Veuillez patienter</string>
+    <string name="select_driver">Sélectionner un pilote GPU</string>
+
+    <!-- MainActivity -->
+    <string name="failed_to_load_new_version">Impossible de charger la nouvelle version. La version précédente a été restaurée.</string>
+    <string name="failed_to_update_rpcsx">Impossible de mettre à jour RPCSX</string>
+    <string name="installation_progress">Progression de l’installation</string>
+
+    <!-- OverlayEditActivity -->
+    <string name="ask_if_reset_button">Réinitialiser %1$s ?</string>
+    <string name="ask_if_reset_button_description">Voulez-vous vraiment réinitialiser %1$s ?</string>
+    <string name="control_panel">Panneau de contrôle</string>
+    <string name="editing">Modification en cours</string>
+    <string name="opacity">Opacité</string>
+    <string name="scale">Échelle</string>
+
+    <!-- PrecompilerService -->
+    <string name="firmware_installation">Installation du micrologiciel</string>
+    <string name="package_installation">Installation de paquet</string>
+
+    <!-- RPCSXActivity -->
+    <string name="error_with_msg">Erreur : %1$s</string>
+    <string name="failed_to_boot">Échec du démarrage</string>
+
+    <!-- RpcsxUpdater -->
+    <string name="restart_ui_to_apply_change">Redémarrez RPCSX UI pour appliquer la modification</string>
+
+    <!-- SettingsScreen -->
+    <string name="active_user">Utilisateur actif</string>
+    <string name="advanced_settings">Paramètres avancés</string>
+    <string name="advanced_settings_description">Configurer les options avancées de l’émulateur</string>
+    <string name="ask_if_reset_key">Rétablir la valeur par défaut de « %1$s » ?</string>
+    <string name="controls">Commandes</string>
+    <string name="controls_description">Configurer la manette</string>
+    <string name="check_rpcsx_update">Rechercher les mises à jour de RPCSX</string>
+    <string name="check_rpcsx_update_description">Version actuelle : %1$s</string>
+    <string name="checking_rpcsx_update">Recherche de mises à jour de RPCSX…</string>
+    <string name="custom_driver">Pilote GPU personnalisé</string>
+    <string name="custom_driver_description">Installez d’autres pilotes pour tenter d’améliorer les performances ou la précision de l’émulation</string>
+    <string name="custom_driver_not_supported">Pilote personnalisé non pris en charge</string>
+    <string name="custom_driver_not_supported_description">Cet appareil ne permet pas encore de charger des pilotes personnalisés.</string>
+    <string name="download_channels">Canaux de téléchargement</string>
+    <string name="enable_haptic_feedback">Activer le retour haptique</string>
+    <string name="failed_to_assign_value">Impossible d’attribuer la valeur %1$s à %2$s</string>
+    <string name="failed_to_reset_key">Impossible de réinitialiser %1$s</string>
+    <string name="failed_to_view_internal_dir">Impossible d’ouvrir le dossier interne</string>
+    <string name="gamepad_overlay">Manette à l’écran</string>
+    <string name="install_custom_rpcsx_lib">Installer une bibliothèque RPCSX personnalisée</string>
+    <string name="key_mappings">Affectation des boutons</string>
+    <string name="log_not_found">Fichier journal introuvable</string>
+    <string name="manage_settings">Gérer les paramètres</string>
+    <string name="no_rpcsx_update_available">RPCSX est déjà à jour.</string>
+    <string name="no_activity_to_handle_action">Aucune application ne peut effectuer cette action</string>
+    <string name="perform_input">Appuyez sur le bouton à affecter</string>
+    <string name="reset_setting">Réinitialiser le paramètre</string>
+    <string name="search">Rechercher</string>
+    <string name="share_log">Partager le journal</string>
+    <string name="share_log_description">Partagez le fichier journal de RPCSX pour aider à diagnostiquer les problèmes</string>
+    <string name="users">Utilisateurs</string>
+    <string name="view_internal_dir">Voir le dossier interne</string>
+    <string name="view_internal_dir_description">Ouvrir le dossier interne de RPCSX dans le gestionnaire de fichiers</string>
+
+    <!-- SliderPreference -->
+    <string name="slider_value_supporting">La valeur doit être un multiple de %1$d compris entre %2$.0f et %3$.0f</string>
+    <string name="value">Valeur</string>
+
+    <!-- UiUpdater -->
+    <string name="failed_to_update_ui">Impossible de mettre à jour l’interface</string>
+    <string name="permission_required">Autorisation requise</string>
+    <string name="permission_required_description">Autorisez l’installation d’applications depuis cette source pour effectuer la mise à jour.</string>
+    <string name="failed_to_install_package">Impossible d’installer le paquet</string>
+    <string name="failed_to_open_install_file">Impossible d’ouvrir le fichier d’installation</string>
+    <string name="installing_package_step">Installation du paquet %1$d sur %2$d…</string>
+    <string name="package_already_installed">Le paquet est déjà installé.</string>
+    <string name="rap_requires_installed_game">Installez le jeu correspondant avant d’installer les fichiers RAP/EDAT.</string>
+    <string name="rap_already_installed">Les fichiers RAP/EDAT sont déjà installés.</string>
+    <string name="unsupported_ps3_boot_title">Mode de lancement non pris en charge</string>
+    <string name="unsupported_ps3_boot_message">RPCSX prend uniquement en charge les jeux PS3 installés et l’installation de paquets. Utilisez APS3E pour lancer directement une image ISO.</string>
+
+    <!-- UpdateChannelListScreen -->
+    <string name="enter_repo_url">Saisissez l’URL du dépôt</string>
+    <string name="select_repo">Sélectionner un dépôt</string>
+
+    <!-- UsersScreen -->
+    <string name="ask_if_stop_emu">Arrêter l’émulateur ?</string>
+    <string name="ask_if_stop_emu_description">Vous devez arrêter l’émulateur pour changer d’utilisateur.\n\nVoulez-vous l’arrêter maintenant ?</string>
+
+    <!-- GameMenuDialog -->
+    <string name="game_menu">Menu du jeu</string>
+    <string name="adjust_control_layout">Ajuster la disposition des boutons</string>
+    <string name="exit_game">Quitter le jeu</string>
+
+    <!-- Overlay editor -->
+    <string name="directional_pad">Croix directionnelle</string>
+    <string name="face_buttons">Boutons d’action</string>
+    <string name="move_up">Déplacer vers le haut</string>
+    <string name="move_down">Déplacer vers le bas</string>
+    <string name="move_left">Déplacer vers la gauche</string>
+    <string name="move_right">Déplacer vers la droite</string>
+    <string name="open_control_panel">Ouvrir le panneau de contrôle</string>
+
+    <!-- Navigation and accessibility -->
+    <string name="add_source">Ajouter une source</string>
+    <string name="game_is_locked">Jeu verrouillé</string>
+    <string name="open_menu">Ouvrir le menu</string>
+    <string name="select_game">Sélectionner un jeu</string>
+    <string name="select_folder">Sélectionner un dossier</string>
+
+    <!-- Game launch and permissions -->
+    <string name="game_requires_all_files_access">Autorisez l’accès à tous les fichiers avant de lancer le jeu.</string>
+    <string name="game_requires_storage_access">Autorisez l’accès au stockage avant de lancer le jeu.</string>
+    <string name="failed_to_prepare_game">Impossible de préparer le jeu</string>
+
+    <!-- GPU driver configuration -->
+    <string name="gpu_driver_path_must_be_absolute">Le chemin du pilote GPU doit être absolu.</string>
+    <string name="configuring_gpu_driver">Configuration du pilote GPU…</string>
+    <string name="configuring_gpu_driver_description">Installation et sélection du pilote GPU demandé</string>
+    <string name="configuring_default_gpu_driver">Configuration du pilote GPU par défaut…</string>
+    <string name="gpu_driver_configured">Pilote GPU configuré</string>
+    <string name="failed_to_install_gpu_driver">Impossible d’installer le pilote GPU</string>
+    <string name="system_gpu_driver">Pilote système</string>
+    <string name="system_gpu_driver_description">Pilote GPU fourni avec l’appareil</string>
+    <string name="install_gpu_driver">Installer un pilote GPU</string>
+    <string name="failed_to_fetch_gpu_drivers">Impossible de récupérer la liste des pilotes GPU de %1$s</string>
+    <string name="gpu_driver_installed">Pilote GPU installé</string>
+    <string name="gpu_driver_invalid_archive">Archive du pilote GPU non valide</string>
+    <string name="gpu_driver_missing_metadata">Les métadonnées du pilote sélectionné sont manquantes.</string>
+    <string name="gpu_driver_invalid_metadata">Les métadonnées du pilote sélectionné ne sont pas valides.</string>
+    <string name="gpu_driver_unsupported_android">Cette version d’Android ne prend pas en charge le pilote sélectionné.</string>
+    <string name="gpu_driver_already_installed">Le pilote sélectionné est déjà installé.</string>
+    <string name="gpu_driver_not_found">Pilote GPU installé introuvable.</string>
+    <string name="gpu_driver_missing_library">La bibliothèque du pilote GPU est manquante.</string>
+
+    <!-- RpcsxUpdater -->
+    <string name="failed_to_fetch_rpcsx_download_info">Impossible de récupérer les informations de téléchargement de RPCSX.</string>
+</resources>

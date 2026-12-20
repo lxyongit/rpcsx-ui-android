@@ -118,8 +118,8 @@ fun GpuDriversScreen(navigateBack: () -> Unit) {
                         withContext(Dispatchers.Main) {
                             isInstalling = false
                             snackbarHostState.showSnackbar(
-                                message = GpuDriverHelper.resolveInstallResultToString(result),
-                                actionLabel = "Dismiss",
+                                message = context.getString(GpuDriverHelper.installResultMessage(result)),
+                                actionLabel = context.getString(R.string.close),
                                 duration = SnackbarDuration.Short
                             )
                         }
@@ -150,8 +150,8 @@ fun GpuDriversScreen(navigateBack: () -> Unit) {
             drivers = GpuDriverHelper.getInstalledDrivers(context)
             selectedDriver = GeneralSettings["selected_gpu_driver"].string("Default")
             snackbarHostState.showSnackbar(
-                message = "Successfully configured GPU driver",
-                actionLabel = "Dismiss",
+                message = context.getString(R.string.gpu_driver_configured),
+                actionLabel = context.getString(R.string.close),
                 duration = SnackbarDuration.Short,
             )
         } catch (e: CancellationException) {
@@ -159,8 +159,8 @@ fun GpuDriversScreen(navigateBack: () -> Unit) {
         } catch (e: Exception) {
             Log.e("GpuDriver", "Error installing bridge driver: ${e.message}")
             snackbarHostState.showSnackbar(
-                message = e.message ?: "Failed to install driver",
-                actionLabel = "Dismiss",
+                message = e.message ?: context.getString(R.string.failed_to_install_gpu_driver),
+                actionLabel = context.getString(R.string.close),
                 duration = SnackbarDuration.Short,
             )
         } finally {
@@ -231,7 +231,8 @@ fun GpuDriversScreen(navigateBack: () -> Unit) {
 
             LazyColumn(modifier = Modifier.fillMaxSize()) {
                 items(drivers.entries.toList(), key = { it.key }) { (file, metadata) ->
-                    DeletableListItem(onDelete = if (metadata.name == "Default") null else ({
+                    val isSystemDriver = metadata.name == "Default"
+                    DeletableListItem(onDelete = if (isSystemDriver) null else ({
                         coroutineScope.launch(Dispatchers.IO) {
                             if (file.deleteRecursively()) {
                                 coroutineScope.launch {
@@ -245,7 +246,7 @@ fun GpuDriversScreen(navigateBack: () -> Unit) {
                                 .fillMaxWidth()
                                 .padding(vertical = 4.dp)
                                 .clickable {
-                                    val path = if (metadata.name == "Default") "" else file.path
+                                    val path = if (isSystemDriver) "" else file.path
 
                                     Log.w("Driver", "path $path, internal data dir ${context.filesDir}")
                                     if (!RPCSX.instance.setCustomDriver(path, metadata.libraryName, RPCSX.nativeLibDirectory)) {
@@ -272,12 +273,12 @@ fun GpuDriversScreen(navigateBack: () -> Unit) {
                         ) {
                             Column(modifier = Modifier.padding(16.dp)) {
                                 Text(
-                                    text = metadata.label,
+                                    text = if (isSystemDriver) stringResource(R.string.system_gpu_driver) else metadata.label,
                                     style = MaterialTheme.typography.bodyLarge,
                                     color = if (metadata.label == selectedDriver) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
                                 )
                                 Text(
-                                    text = metadata.description,
+                                    text = if (isSystemDriver) stringResource(R.string.system_gpu_driver_description) else metadata.description,
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = if (metadata.label == selectedDriver) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -308,7 +309,7 @@ fun GpuDriversScreen(navigateBack: () -> Unit) {
                         } else {
                             Icon(
                                 painter = painterResource(id = R.drawable.ic_add),
-                                contentDescription = "Install Driver"
+                                contentDescription = stringResource(R.string.install_gpu_driver)
                             )
                         }
                     }
@@ -395,7 +396,7 @@ fun FetchAndShowDrivers(
     fetchResult?.let {
         val errorMessage = when (it) {
             is GitHub.FetchResult.Error -> it.message
-            else -> "Something unexpected occurred while fetching $repoUrl drivers"
+            else -> stringResource(R.string.failed_to_fetch_gpu_drivers, repoUrl)
         }
 
         AlertDialog(
@@ -531,7 +532,7 @@ fun DownloadDriver(
                     }
                     Toast.makeText(
                         context,
-                        GpuDriverHelper.resolveInstallResultToString(installResult),
+                        GpuDriverHelper.installResultMessage(installResult),
                         Toast.LENGTH_LONG
                     ).show()
                     downloadCompleted = true

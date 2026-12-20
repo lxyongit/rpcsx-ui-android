@@ -175,7 +175,7 @@ fun UpdateChannelListScreen(
                         elevation = ButtonDefaults.elevatedButtonElevation(defaultElevation = 4.dp)
                     ) {
                         Icon(
-                            painter = painterResource(id = R.drawable.ic_add), contentDescription = "Add Source"
+                            painter = painterResource(id = R.drawable.ic_add), contentDescription = stringResource(R.string.add_source)
                         )
                     }
                 }

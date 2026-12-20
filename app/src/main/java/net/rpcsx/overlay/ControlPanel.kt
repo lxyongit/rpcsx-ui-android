@@ -145,11 +145,11 @@ fun ControlPanel(state: OverlayEditorState) {
 private fun DirectionalControls(state: OverlayEditorState) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         IconButton(onClick = { state.padOverlay?.moveButtonUp() }) {
-            Icon(painterResource(id = R.drawable.ic_keyboard_arrow_up), "Move Up", tint = MaterialTheme.colorScheme.primary)
+            Icon(painterResource(id = R.drawable.ic_keyboard_arrow_up), stringResource(R.string.move_up), tint = MaterialTheme.colorScheme.primary)
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = { state.padOverlay?.moveButtonLeft() }) {
-                Icon(painterResource(id = R.drawable.ic_keyboard_arrow_left), "Move Left", tint = MaterialTheme.colorScheme.primary)
+                Icon(painterResource(id = R.drawable.ic_keyboard_arrow_left), stringResource(R.string.move_left), tint = MaterialTheme.colorScheme.primary)
             }
             Checkbox(
                 checked = state.currentButtonName == "Everything" || state.isEnabled,
@@ -165,11 +165,11 @@ private fun DirectionalControls(state: OverlayEditorState) {
                 )
             )
             IconButton(onClick = { state.padOverlay?.moveButtonRight() }) {
-                Icon(painterResource(id = R.drawable.ic_keyboard_arrow_right), "Move Right", tint = MaterialTheme.colorScheme.primary)
+                Icon(painterResource(id = R.drawable.ic_keyboard_arrow_right), stringResource(R.string.move_right), tint = MaterialTheme.colorScheme.primary)
             }
         }
         IconButton(onClick = { state.padOverlay?.moveButtonDown() }) {
-            Icon(painterResource(id = R.drawable.ic_keyboard_arrow_down), "Move Down", tint = MaterialTheme.colorScheme.primary)
+            Icon(painterResource(id = R.drawable.ic_keyboard_arrow_down), stringResource(R.string.move_down), tint = MaterialTheme.colorScheme.primary)
         }
     }
 }

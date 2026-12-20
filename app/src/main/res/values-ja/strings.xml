@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="add">追加</string>
+    <string name="close">閉じる</string>
+    <string name="error">エラー</string>
+    <string name="export">エクスポート</string>
+    <string name="import_">インポート</string>
+    <string name="none">なし</string>
+    <string name="reset">リセット</string>
+
+    <!-- AppNavHost -->
+    <string name="about">アプリについて</string>
+    <string name="copied_to_clipboard">クリップボードにコピーしました</string>
+    <string name="device_info">端末情報</string>
+    <string name="driver_download_channel">GPU ドライバーのダウンロードチャンネル</string>
+    <string name="edit_overlay">画面上の操作ボタンを編集</string>
+    <string name="firmware">ファームウェア</string>
+    <string name="rpcsx_download_channel">RPCSX のダウンロードチャンネル</string>
+    <string name="settings">設定</string>
+    <string name="ui_update_channel">RPCSX UI Android の更新チャンネル</string>
+
+    <!-- FileUtil -->
+    <string name="installing_dir">フォルダをインストール中…</string>
+
+    <!-- GamesScreen -->
+    <string name="current_and_new_version">現在のバージョン：%1$s\n新しいバージョン：%2$s</string>
+    <string name="deleting_game">ゲームを削除中…</string>
+    <string name="delete">削除</string>
+    <string name="downloading_latest_rpcsx">最新版の RPCSX をダウンロード中…</string>
+    <string name="downloading_rpcsx">RPCSX %1$s をダウンロード中…</string>
+    <string name="downloading_ui">RPCSX UI Android %1$s をダウンロード中…</string>
+    <string name="failed_to_delete_game_cache">ゲームのキャッシュを削除できませんでした</string>
+    <string name="failed_to_download_rpcsx">RPCSX をダウンロードできませんでした</string>
+    <string name="game_compiling_not_finished">ゲームのコンパイルがまだ完了していません</string>
+    <string name="game_require_key">このゲームの起動にはキーが必要です</string>
+    <string name="install_custom_version">カスタムバージョンをインストール</string>
+    <string name="installing_firmware">ファームウェアをインストール中…</string>
+    <string name="install_firmware_to_continue">続行するには、必要なファームウェアをインストールしてください。</string>
+    <string name="install_rap_file">RAP ファイルをインストール</string>
+    <string name="license_installation">ライセンスのインストール</string>
+    <string name="missing_firmware">ファームウェアが見つかりません</string>
+    <string name="missing_key">キーが見つかりません</string>
+    <string name="missing_rpcsx_lib">RPCSX ライブラリが見つかりません</string>
+    <string name="preparing_bundled_firmware">同梱のファームウェアを準備中…</string>
+    <string name="progress_percent">%1$d%%</string>
+    <string name="retry">再試行</string>
+    <string name="rpcsx_update_available">RPCSX のアップデートがあります</string>
+    <string name="ui_update_available">UI のアップデートがあります</string>
+    <string name="unexpected_error">予期しないエラー</string>
+    <string name="update">更新</string>
+    <string name="firmware_installation_may_take_a_while">初回のファームウェアのインストールでは、RPCSX がシステムファイルをコピーして処理するため、数分かかることがあります。</string>
+    <string name="wait_until_firmware_install">ファームウェアのインストールが完了するまでお待ちください。</string>
+    <string name="wait_until_game_compile">ゲームのコンパイルが完了するまでお待ちください。</string>
+
+    <!-- GpuDriversScreen -->
+    <string name="choose">選択</string>
+    <string name="download">ダウンロード</string>
+    <string name="downloading">ダウンロード中…</string>
+    <string name="drivers">ドライバー</string>
+    <string name="failed_to_load_selected_driver">選択したドライバーを読み込めませんでした</string>
+    <string name="fetching">取得中…</string>
+    <string name="install">インストール</string>
+    <string name="installing">インストール中…</string>
+    <string name="please_wait">お待ちください</string>
+    <string name="select_driver">GPU ドライバーを選択</string>
+
+    <!-- MainActivity -->
+    <string name="failed_to_load_new_version">新しいバージョンを読み込めなかったため、以前のバージョンに戻しました。</string>
+    <string name="failed_to_update_rpcsx">RPCSX を更新できませんでした</string>
+    <string name="installation_progress">インストールの進行状況</string>
+
+    <!-- OverlayEditActivity -->
+    <string name="ask_if_reset_button">%1$s をリセットしますか？</string>
+    <string name="ask_if_reset_button_description">%1$s をリセットしてもよろしいですか？</string>
+    <string name="control_panel">操作パネル</string>
+    <string name="editing">編集中</string>
+    <string name="opacity">不透明度</string>
+    <string name="scale">拡大率</string>
+
+    <!-- PrecompilerService -->
+    <string name="firmware_installation">ファームウェアのインストール</string>
+    <string name="package_installation">パッケージのインストール</string>
+
+    <!-- RPCSXActivity -->
+    <string name="error_with_msg">エラー：%1$s</string>
+    <string name="failed_to_boot">起動できませんでした</string>
+
+    <!-- RpcsxUpdater -->
+    <string name="restart_ui_to_apply_change">変更を適用するには RPCSX UI を再起動してください</string>
+
+    <!-- SettingsScreen -->
+    <string name="active_user">使用中のユーザー</string>
+    <string name="advanced_settings">詳細設定</string>
+    <string name="advanced_settings_description">エミュレーターの詳細を設定</string>
+    <string name="ask_if_reset_key">「%1$s」を既定値に戻しますか？</string>
+    <string name="controls">操作</string>
+    <string name="controls_description">コントローラーを設定</string>
+    <string name="check_rpcsx_update">RPCSX のアップデートを確認</string>
+    <string name="check_rpcsx_update_description">現在のバージョン：%1$s</string>
+    <string name="checking_rpcsx_update">RPCSX のアップデートを確認中…</string>
+    <string name="custom_driver">カスタム GPU ドライバー</string>
+    <string name="custom_driver_description">別のドライバーをインストールすると、パフォーマンスやエミュレーションの精度が向上することがあります</string>
+    <string name="custom_driver_not_supported">カスタムドライバーに非対応</string>
+    <string name="custom_driver_not_supported_description">この端末は現在、カスタムドライバーの読み込みに対応していません。</string>
+    <string name="download_channels">ダウンロードチャンネル</string>
+    <string name="enable_haptic_feedback">触覚フィードバックを有効にする</string>
+    <string name="failed_to_assign_value">%2$s に %1$s を設定できませんでした</string>
+    <string name="failed_to_reset_key">%1$s をリセットできませんでした</string>
+    <string name="failed_to_view_internal_dir">内部フォルダを開けませんでした</string>
+    <string name="gamepad_overlay">画面上のゲームパッド</string>
+    <string name="install_custom_rpcsx_lib">カスタム RPCSX ライブラリをインストール</string>
+    <string name="key_mappings">ボタン割り当て</string>
+    <string name="log_not_found">ログファイルが見つかりません</string>
+    <string name="manage_settings">設定の管理</string>
+    <string name="no_rpcsx_update_available">RPCSX は最新バージョンです。</string>
+    <string name="no_activity_to_handle_action">この操作に対応するアプリがありません</string>
+    <string name="perform_input">割り当てるボタンを押してください</string>
+    <string name="reset_setting">設定をリセット</string>
+    <string name="search">検索</string>
+    <string name="share_log">ログを共有</string>
+    <string name="share_log_description">問題の調査に役立てるため、RPCSX のログファイルを共有</string>
+    <string name="users">ユーザー</string>
+    <string name="view_internal_dir">内部フォルダを表示</string>
+    <string name="view_internal_dir_description">ファイル管理アプリで RPCSX の内部フォルダを開く</string>
+
+    <!-- SliderPreference -->
+    <string name="slider_value_supporting">%2$.0f から %3$.0f までの範囲で、%1$d の倍数を指定してください</string>
+    <string name="value">値</string>
+
+    <!-- UiUpdater -->
+    <string name="failed_to_update_ui">UI を更新できませんでした</string>
+    <string name="permission_required">権限が必要です</string>
+    <string name="permission_required_description">更新するには、この提供元からのアプリのインストールを許可してください。</string>
+    <string name="failed_to_install_package">パッケージをインストールできませんでした</string>
+    <string name="failed_to_open_install_file">インストールファイルを開けませんでした</string>
+    <string name="installing_package_step">パッケージをインストール中（%1$d/%2$d）…</string>
+    <string name="package_already_installed">このパッケージはすでにインストールされています。</string>
+    <string name="rap_requires_installed_game">RAP/EDAT ファイルをインストールする前に、対応するゲームをインストールしてください。</string>
+    <string name="rap_already_installed">RAP/EDAT ファイルはすでにインストールされています。</string>
+    <string name="unsupported_ps3_boot_title">未対応の起動方法</string>
+    <string name="unsupported_ps3_boot_message">現在の RPCSX は、インストール済みの PS3 ゲームの起動とパッケージのインストールに対応しています。ISO を直接起動するには、APS3E を使用してください。</string>
+
+    <!-- UpdateChannelListScreen -->
+    <string name="enter_repo_url">リポジトリの URL を入力</string>
+    <string name="select_repo">リポジトリを選択</string>
+
+    <!-- UsersScreen -->
+    <string name="ask_if_stop_emu">エミュレーターを停止しますか？</string>
+    <string name="ask_if_stop_emu_description">ユーザーを切り替えるには、エミュレーターを先に停止する必要があります。\n\n今すぐ停止しますか？</string>
+
+    <!-- GameMenuDialog -->
+    <string name="game_menu">ゲームメニュー</string>
+    <string name="adjust_control_layout">ボタン配置を調整</string>
+    <string name="exit_game">ゲームを終了</string>
+
+    <!-- Overlay editor -->
+    <string name="directional_pad">方向キー</string>
+    <string name="face_buttons">アクションボタン</string>
+    <string name="move_up">上に移動</string>
+    <string name="move_down">下に移動</string>
+    <string name="move_left">左に移動</string>
+    <string name="move_right">右に移動</string>
+    <string name="open_control_panel">操作パネルを開く</string>
+
+    <!-- Navigation and accessibility -->
+    <string name="add_source">配信元を追加</string>
+    <string name="game_is_locked">ゲームはロックされています</string>
+    <string name="open_menu">メニューを開く</string>
+    <string name="select_game">ゲームを選択</string>
+    <string name="select_folder">フォルダを選択</string>
+
+    <!-- Game launch and permissions -->
+    <string name="game_requires_all_files_access">ゲームを起動するには、すべてのファイルへのアクセスを許可してください。</string>
+    <string name="game_requires_storage_access">ゲームを起動するには、ストレージへのアクセスを許可してください。</string>
+    <string name="failed_to_prepare_game">ゲームの起動準備ができませんでした</string>
+
+    <!-- GPU driver configuration -->
+    <string name="gpu_driver_path_must_be_absolute">GPU ドライバーのパスは絶対パスで指定してください。</string>
+    <string name="configuring_gpu_driver">GPU ドライバーを設定中…</string>
+    <string name="configuring_gpu_driver_description">指定された GPU ドライバーをインストールして選択します</string>
+    <string name="configuring_default_gpu_driver">既定の GPU ドライバーを設定中…</string>
+    <string name="gpu_driver_configured">GPU ドライバーを設定しました</string>
+    <string name="failed_to_install_gpu_driver">GPU ドライバーをインストールできませんでした</string>
+    <string name="system_gpu_driver">システムドライバー</string>
+    <string name="system_gpu_driver_description">端末に搭載されている GPU ドライバー</string>
+    <string name="install_gpu_driver">GPU ドライバーをインストール</string>
+    <string name="failed_to_fetch_gpu_drivers">%1$s の GPU ドライバー一覧を取得できませんでした</string>
+    <string name="gpu_driver_installed">GPU ドライバーをインストールしました</string>
+    <string name="gpu_driver_invalid_archive">GPU ドライバーの圧縮ファイルが無効です</string>
+    <string name="gpu_driver_missing_metadata">選択したドライバーのメタデータが見つかりません。</string>
+    <string name="gpu_driver_invalid_metadata">選択したドライバーのメタデータが無効です。</string>
+    <string name="gpu_driver_unsupported_android">このバージョンの Android は、選択したドライバーに対応していません。</string>
+    <string name="gpu_driver_already_installed">選択したドライバーはすでにインストールされています。</string>
+    <string name="gpu_driver_not_found">インストール済みの GPU ドライバーが見つかりませんでした。</string>
+    <string name="gpu_driver_missing_library">GPU ドライバーのライブラリが見つかりません。</string>
+
+    <!-- RpcsxUpdater -->
+    <string name="failed_to_fetch_rpcsx_download_info">RPCSX のダウンロード情報を取得できませんでした。</string>
+</resources>

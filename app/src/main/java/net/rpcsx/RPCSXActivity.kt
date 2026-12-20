@@ -60,7 +60,7 @@ class RPCSXActivity : FragmentActivity() {
         if (StoragePermission.isGranted(this)) {
             prepareBoot()
         } else {
-            showPreparationError("All files access is required before launching the game")
+            showPreparationError(getString(R.string.game_requires_all_files_access))
         }
     }
 
@@ -70,7 +70,7 @@ class RPCSXActivity : FragmentActivity() {
         if (StoragePermission.isGranted(this)) {
             prepareBoot()
         } else {
-            showPreparationError("Storage access is required before launching the game")
+            showPreparationError(getString(R.string.game_requires_storage_access))
         }
     }
 
@@ -161,7 +161,7 @@ class RPCSXActivity : FragmentActivity() {
                         runOnUiThread {
                             if (!isFinishing && !isDestroyed) {
                                 val dialog = gpuProgressDialog ?: ProgressDialog(this@RPCSXActivity).apply {
-                                    setTitle("Configuring default GPU driver")
+                                    setTitle(R.string.configuring_default_gpu_driver)
                                     setProgressStyle(ProgressDialog.STYLE_HORIZONTAL)
                                     setCancelable(false)
                                     max = 100
@@ -186,7 +186,7 @@ class RPCSXActivity : FragmentActivity() {
                 throw e
             } catch (e: Exception) {
                 Log.e("RPCSX", "Failed to prepare game $gamePath", e)
-                showPreparationError(e.message ?: "Failed to prepare game")
+                showPreparationError(e.message ?: getString(R.string.failed_to_prepare_game))
             } finally {
                 gpuProgressDialog?.dismiss()
                 gpuProgressDialog = null

@@ -306,7 +306,7 @@ class MainActivity : ComponentActivity() {
             intent.data?.scheme == "retrosdk" && intent.data?.host == "setGPU") {
             val driverPath = intent.getStringExtra("path")
             if (driverPath.isNullOrBlank() || !File(driverPath).isAbsolute) {
-                AlertDialogQueue.showDialog(getString(R.string.unexpected_error), "GPU driver path must be absolute")
+                AlertDialogQueue.showDialog(R.string.unexpected_error, R.string.gpu_driver_path_must_be_absolute)
                 return
             }
             intent.putExtra(EXTRA_INSTALL_DRIVER_PATH, driverPath)
@@ -480,7 +480,9 @@ class MainActivity : ComponentActivity() {
 
             if (!request.installOnly && !launchGamePath.isNullOrBlank() && !request.installDriverPath.isNullOrBlank()) {
                 bridgeProgressDialogState.value = BridgeProgressDialogState(
-                    "Configuring GPU driver", "Installing and selecting requested GPU driver", 0, 0,
+                    getString(R.string.configuring_gpu_driver),
+                    getString(R.string.configuring_gpu_driver_description),
+                    0, 0,
                 )
                 try {
                     withContext(Dispatchers.IO) {

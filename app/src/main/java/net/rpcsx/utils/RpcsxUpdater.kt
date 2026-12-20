@@ -11,6 +11,7 @@ import kotlinx.serialization.json.Json
 import net.rpcsx.R
 import net.rpcsx.RPCSX
 import net.rpcsx.dialogs.AlertDialogQueue
+import net.rpcsx.dialogs.AlertDialogQueue.asString
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.File
@@ -197,7 +198,7 @@ object RpcsxUpdater {
         val updateInfo = fetchUpdatePackageInfo()
 
         if (updateInfo == null) {
-            AlertDialogQueue.showDialog("RPCSX Download Error", "Failed to fetch RPCSX download info")
+            AlertDialogQueue.showDialog(R.string.failed_to_download_rpcsx, R.string.failed_to_fetch_rpcsx_download_info)
             return null
         }
 
@@ -230,7 +231,10 @@ object RpcsxUpdater {
                 }
 
                 is DownloadResult.Error ->
-                    AlertDialogQueue.showDialog("RPCSX Download Error", downloadStatus.message ?: "Unexpected error")
+                    AlertDialogQueue.showDialog(
+                        title = R.string.failed_to_download_rpcsx.asString(),
+                        message = downloadStatus.message ?: R.string.unexpected_error.asString()
+                    )
             }
         }
 

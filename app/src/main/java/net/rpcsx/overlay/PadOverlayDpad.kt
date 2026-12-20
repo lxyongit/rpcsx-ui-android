@@ -7,6 +7,7 @@ import android.graphics.Rect
 import android.graphics.drawable.Drawable
 import android.view.MotionEvent
 import androidx.core.graphics.drawable.toDrawable
+import net.rpcsx.R
 import net.rpcsx.utils.GeneralSettings
 import net.rpcsx.utils.GeneralSettings.boolean
 import net.rpcsx.utils.GeneralSettings.int
@@ -26,7 +27,7 @@ private class DpadState(var mask: Int = 0) {
 }
 
 class PadOverlayDpad(
-    resources: Resources,
+    private val resources: Resources,
     private var buttonWidth: Int,
     private var buttonHeight: Int,
     private val inputId: String,
@@ -183,7 +184,7 @@ class PadOverlayDpad(
     }
 
     fun getInfo(): Triple<String, Int, Int> {
-        val name = if (inputId == "dpad") "Directional Pad" else "Face Buttons"
+        val name = resources.getString(if (inputId == "dpad") R.string.directional_pad else R.string.face_buttons)
         val scale = GeneralSettings[prefKey("scale")].int(measureDefaultScale())
         val opacity = GeneralSettings[prefKey("opacity")].int(DEFAULT_OPACITY)
 
